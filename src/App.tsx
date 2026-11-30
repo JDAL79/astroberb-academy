@@ -599,16 +599,16 @@ export default function App() {
       reassuranceTitle: 'Comment se passe votre accès après l’achat ?',
       reassurance1: '1. Paiement sécurisé via Stripe ou PayPal',
       reassurance2: '2. Accès immédiat + code multi-appareils',
-      reassurance3: '3. Accès à vie + fiches PDF imprimables',
+      reassurance3: '3. Accès à vie + 21 fiches PDF imprimables',
       compareTitle: 'Un Module (9,99 $) ou le Pack Intégral (49,99 $ CAD) ?',
       compareSub:
-        'Commencez par un module ciblé ou débloquez l’ensemble du collectif en un seul clic.',
+        'Commencez par un module ciblé ou débloquez l’ensemble du collectif en un seul clic (économie de plus de 25 % vs 7 achats séparés à 9,99 $).',
       compareSingleTitle: 'Module à la Carte — 9,99 $ CAD',
       compareSingleDesc:
-        'Idéal pour approfondir un point précis (optiques, monture, séquenceur, caméras, autofocus, traitement ou grand champ).',
+        'Idéal pour approfondir un point précis : optiques, monture harmonique, séquenceur, caméras refroidies, autofocus/guidage, traitement ou grand champ.',
       comparePackTitle: 'Pack Intégral 7-en-1 — 49,99 $ CAD',
       comparePackDesc:
-        'Les 7 modules complets, les 6 simulateurs interactifs, toutes les fiches PDF A4 imprimables, le suivi de progression et le certificat officiel.',
+        'Les 7 modules complets, les 6 simulateurs interactifs, les 21 fiches PDF A4 imprimables, le lexique, le suivi de progression et le certificat officiel.',
       benefitsTitle: 'Ce que vous saurez faire après les cours',
       benefit1Title: 'Maîtriser son matériel',
       benefit1Desc:
@@ -665,18 +665,18 @@ export default function App() {
       studioHeader: 'Diaporama Interactif & Astuces de notre Collectif',
       fullCourseTitle: 'Cours Théorique Approfondi & Retours de Terrain',
       tutorialSteps: 'Protocole Opérationnel & Checklist Personnelle',
-      resourcesPdf: 'Fiches Techniques PDF (Générateur A4 Imprimable)',
+      resourcesPdf: 'Fiches Techniques PDF (3 Fiches A4 Imprimables par Module)',
       pdfBadge: 'PDF Officiel A4 Imprimable',
       generatePdfBtn: 'Générer & Télécharger le PDF',
       successBadge: 'Paiement Validé avec Succès',
       successTitle: 'Bienvenue dans la famille Astroberb Academy !',
       successDesc:
-        'Votre accès intégral est débloqué. Profitez dès maintenant de tous nos modules, simulateurs et guides PDF.',
+        'Votre accès intégral est débloqué. Profitez dès maintenant de nos 7 modules, 6 simulateurs, 21 fiches PDF et du certificat.',
       backupCodeNotice:
         "IMPORTANT — Votre code d'accès multi-appareils à conserver :",
       packTitle: '⚡ OFFRE DU COLLECTIF : Le Pack Intégral 7-en-1',
       packDesc:
-        "Rejoignez notre communauté en obtenant un accès immédiat, illimité et à vie à l'ensemble de nos 7 masterclasses, nos 6 simulateurs et nos guides PDF.",
+        "Rejoignez notre communauté en obtenant un accès immédiat, illimité et à vie à l'ensemble de nos 7 masterclasses, nos 6 simulateurs et nos 21 fiches PDF A4 imprimables.",
       payCardStripe: '💳 Payer par Carte Sécurisée (Stripe)',
       payWithPaypal: '🅿️ Payer instantanément avec PayPal',
       vipDesc:
@@ -752,7 +752,7 @@ export default function App() {
         'Absolument ! Nous avons conçu chaque module en partant des bases les plus simples avant de monter pas à pas vers les techniques avancées que nous utilisons lors de nos soirées astro.',
       faq2Q: 'Sous quel format et combien de temps ai-je accès aux cours ?',
       faq2A:
-        "L'accès est immédiat, illimité et à vie directement depuis votre navigateur sur PC, Mac, tablette ou mobile. Vous pouvez également consulter et imprimer vos fiches techniques PDF A4 sur le terrain dès que vous en avez besoin !",
+        "L'accès est immédiat, illimité et à vie directement depuis votre navigateur sur PC, Mac, tablette ou mobile. Vous pouvez également consulter et imprimer vos 21 fiches techniques PDF A4 sur le terrain dès que vous en avez besoin !",
       faq3Q: "Puis-je utiliser le site sur le terrain la nuit sans m'éblouir ?",
       faq3A:
         "Oui ! Cliquez sur le bouton Mode Nuit en haut de l'écran : toute l'interface bascule en spectre rouge pour préserver votre vision nocturne (rhodopsine).",
@@ -782,16 +782,16 @@ export default function App() {
       reassuranceTitle: 'How instant access works after checkout',
       reassurance1: '1. Secure checkout via Stripe or PayPal',
       reassurance2: '2. Immediate access + multi-device code',
-      reassurance3: '3. Lifetime access + printable PDF sheets',
+      reassurance3: '3. Lifetime access + 21 printable PDF sheets',
       compareTitle: 'Single Module ($9.99) or Full Bundle ($49.99 CAD)?',
       compareSub:
-        'Start with one focused topic or unlock the entire collective curriculum at once.',
+        'Start with one focused topic or unlock the entire collective curriculum at once (over 25% savings vs. 7 single modules at $9.99).',
       compareSingleTitle: 'Single Module — $9.99 CAD',
       compareSingleDesc:
         'Ideal for mastering one specific area: optics, harmonic mounts, automation, cooled cameras, focus/guiding, processing, or widefield.',
       comparePackTitle: '7-in-1 Full Bundle — $49.99 CAD',
       comparePackDesc:
-        'All 7 modules, all 6 interactive calculators, every printable A4 PDF cheat sheet, progress tracking, and official certificate.',
+        'All 7 modules, all 6 interactive calculators, all 21 printable A4 PDF cheat sheets, glossary, progress tracking, and official certificate.',
       benefitsTitle: 'What you will be able to do after the courses',
       benefit1Title: 'Master your gear',
       benefit1Desc:
@@ -850,17 +850,17 @@ export default function App() {
       studioHeader: 'Interactive Slides & Collective Pro Tips',
       fullCourseTitle: 'In-Depth Theoretical Course & Field Notes',
       tutorialSteps: 'Operational Protocol & Personal Checklist',
-      resourcesPdf: 'PDF Technical Sheets (Printable A4 Generator)',
+      resourcesPdf: 'PDF Technical Sheets (3 Printable A4 Sheets per Module)',
       pdfBadge: 'Official Printable A4 PDF',
       generatePdfBtn: 'Generate & Download PDF',
       successBadge: 'Payment Successful',
       successTitle: 'Welcome to the Astroberb Academy Family!',
       successDesc:
-        'Your full bundle is unlocked. Enjoy immediate access to all 7 modules, simulators, and guides.',
+        'Your full bundle is unlocked. Enjoy immediate access to all 7 modules, 6 simulators, 21 PDF sheets, and your certificate.',
       backupCodeNotice: 'IMPORTANT — Save your multi-device backup code:',
       packTitle: '⚡ COLLECTIVE SPECIAL: 7-in-1 Full Bundle',
       packDesc:
-        'Join our community with lifetime access to all 7 complete masterclasses, 6 interactive calculators, and PDF field guides.',
+        'Join our community with lifetime access to all 7 complete masterclasses, 6 interactive calculators, and 21 printable A4 PDF field guides.',
       payCardStripe: '💳 Secure Credit Card (Stripe)',
       payWithPaypal: '🅿️ Pay instantly with PayPal',
       vipDesc:
@@ -936,7 +936,7 @@ export default function App() {
         'Yes! We designed each module starting from simple fundamentals before stepping up to advanced techniques.',
       faq2Q: 'What format are the courses in and how long do I have access?',
       faq2A:
-        'Access is immediate, unlimited, and lifetime directly from your browser on PC, Mac, tablet, or mobile. You can also view and print your A4 PDF technical sheets in the field whenever you need them!',
+        'Access is immediate, unlimited, and lifetime directly from your browser on PC, Mac, tablet, or mobile. You can also view and print all 21 A4 PDF technical sheets in the field whenever you need them!',
       faq3Q: 'Can I use this platform in the field at night?',
       faq3A:
         'Yes! Toggle the Night Mode button in the top bar to switch the entire interface to deep red wavelengths.',
@@ -996,9 +996,9 @@ export default function App() {
       badgeFr: '⚡ SUPER PROMO',
       badgeEn: '⚡ SPECIAL PROMO',
       descFr:
-        'Lunettes apochromatiques (Triplet ED), Newton, Ritchey-Chrétien : formules optiques, échantillonnage, backfocus 55 mm et correction du tilt.',
+        'Lunettes apochromatiques (Triplet ED), Newton, Ritchey-Chrétien : formules optiques, échantillonnage, backfocus 55 mm, correction du tilt et 3 fiches PDF.',
       descEn:
-        'Apochromatic refractors (ED Triplet), Newtonian, Ritchey-Chrétien: optical designs, pixel scale, 55mm backfocus, and sensor tilt.',
+        'Apochromatic refractors (ED Triplet), Newtonian, Ritchey-Chrétien: optical designs, pixel scale, 55mm backfocus, sensor tilt, and 3 PDF sheets.',
       image:
         'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=900&q=80',
       links: paymentLinks.module1,
@@ -1006,7 +1006,7 @@ export default function App() {
       content: {
         fr: {
           intro:
-            "Le choix du tube optique détermine 80 % de notre réussite sur le terrain et le type d'objets célestes accessibles. Que vous débutiez avec une lunette apochromatique ou que vous optimisiez un télescope à miroir rapide, ce module vous donne toutes les clés mathématiques, physiques et mécaniques.",
+            "Le choix du tube optique détermine 80 % de notre réussite sur le terrain et le type d'objets célestes accessibles. Que vous débutiez avec une lunette apochromatique ou que vous optimisiez un télescope à miroir rapide, ce module vous donne toutes les clés mathématiques, physiques et mécaniques pour bâtir un train optique fiable.",
           slides: [
             {
               title: "Chapitre 1 : Focale vs Rapport d'ouverture (f/D)",
@@ -1163,6 +1163,20 @@ export default function App() {
                     'Vérifier que tous les raccords critiques sont vissés (M42/M48/M54).',
                     'Tester la fixation des colliers sur la queue d’aronde et la rigidité du porte-oculaire.',
                     'Positionner le ruban chauffant à proximité de la lentille frontale ou de la lame de fermeture.',
+                  ],
+                },
+              ],
+            },
+            {
+              id: 'mod1-pdf3',
+              name: 'Fiche Pratique : Collimation, Buée & Transport Optique (PDF)',
+              title: 'Fiche Pratique : Préserver la Netteté des Optiques en Sortie',
+              sections: [
+                {
+                  title: '1. Lutte Contre la Buée & le Transport',
+                  content: [
+                    'Installer le pare-buée dès le montage et réguler le ruban chauffant sans surchauffe.',
+                    'Ranger les tubes et accessoires fragiles dans des mousses ajustées à l’abri de l’humidité.',
                   ],
                 },
               ],
@@ -1325,6 +1339,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod1-pdf3-en',
+              name: 'Practical Sheet: Dew Prevention & Safe Field Transport (PDF)',
+              title: 'Practical Sheet: Keeping Optics Sharp & Protected',
+              sections: [
+                {
+                  title: '1. Dew & Transport Habits',
+                  content: [
+                    'Fit dew shields early and use regulated dew heaters gently.',
+                    'Store optics and small adapters in padded, moisture-safe cases.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
       },
@@ -1339,9 +1367,9 @@ export default function App() {
       badgeFr: '⚡ SUPER PROMO',
       badgeEn: '⚡ SPECIAL PROMO',
       descFr:
-        "Maîtriser les montures à réducteurs harmoniques (Juwei-17, Proxisky UMi-17S, ZWO AM5) et l'alignement polaire sub-arcminute.",
+        "Maîtriser les montures à réducteurs harmoniques (Juwei-17, Proxisky UMi-17S, ZWO AM5), l'alignement polaire et 3 fiches PDF.",
       descEn:
-        'Master strainwave harmonic mounts (Juwei-17, Proxisky UMi-17S, ZWO AM5) and sub-arcminute polar alignment.',
+        'Master strainwave harmonic mounts (Juwei-17, Proxisky UMi-17S, ZWO AM5), polar alignment, and 3 PDF sheets.',
       image:
         'https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?auto=format&fit=crop&w=900&q=80',
       links: paymentLinks.module2,
@@ -1349,7 +1377,7 @@ export default function App() {
       content: {
         fr: {
           intro:
-            "La monture équatoriale est le cœur battant de votre setup nomade ou fixe. L'avènement des réducteurs harmoniques (Strainwave Gear comme les Juwei-17, Proxisky UMi-17S ou ZWO AM5) a redéfini les standards de portabilité et de charge utile.",
+            "La monture équatoriale est le cœur battant de votre setup nomade ou fixe. L'avènement des réducteurs harmoniques (Strainwave Gear comme les Juwei-17, Proxisky UMi-17S ou ZWO AM5) a redéfini les standards de portabilité, de stabilité et de charge utile.",
           slides: [
             {
               title: 'Chapitre 1 : Vis sans fin vs Réducteur Harmonique (Strainwave)',
@@ -1480,6 +1508,20 @@ export default function App() {
                     'Câble qui tire ou s’accroche lors du suivi.',
                     'Mise en station polaire imprécise (> 2–3 arc-min) créant une dérive continue en DEC.',
                     'Étoile guide saturée ou trop faible sur un fond brumeux.',
+                  ],
+                },
+              ],
+            },
+            {
+              id: 'mod2-pdf3',
+              name: 'Fiche Méthode : Calibration PHD2 & Stabilité Par Vent Léger (PDF)',
+              title: 'Fiche Méthode : Obtenir un Guidage Régulier Toute la Nuit',
+              sections: [
+                {
+                  title: '1. Réglages d’Équilibre & Guidage',
+                  content: [
+                    'Vérifier l’ancrage du trépied au sol et la tension du lest central.',
+                    'Éviter de sur-corriger lorsque le seeing est turbulent.',
                   ],
                 },
               ],
@@ -1618,6 +1660,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod2-pdf3-en',
+              name: 'Method Sheet: PHD2 Calibration & Nighttime Stability (PDF)',
+              title: 'Method Sheet: Consistent Guiding All Night Long',
+              sections: [
+                {
+                  title: '1. Stability Habits',
+                  content: [
+                    'Verify tripod footing and center ballast tension before starting.',
+                    'Avoid chasing fast seeing spikes with excessive aggression.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
       },
@@ -1632,9 +1688,9 @@ export default function App() {
       badgeFr: '⚡ SUPER PROMO',
       badgeEn: '⚡ SPECIAL PROMO',
       descFr:
-        'Automatisez 100 % de votre nuit : astrométrie ASTAP, Plate Solving, séquenceur avancé, Dithering et retournement au méridien.',
+        'Automatisez 100 % de votre nuit : astrométrie ASTAP, Plate Solving, séquenceur avancé, Dithering, flip méridien et 3 fiches PDF.',
       descEn:
-        'Automate 100% of your night: ASTAP astrometry, Plate Solving, advanced sequencer, Dithering, and Meridian Flip.',
+        'Automate 100% of your night: ASTAP astrometry, Plate Solving, advanced sequencer, Dithering, Meridian Flip, and 3 PDF sheets.',
       image:
         'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80',
       links: paymentLinks.module3,
@@ -1767,6 +1823,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod3-pdf3',
+              name: 'Fiche Multi-Nuits : Garder le Même Cadrage & Trier les Poses (PDF)',
+              title: 'Fiche Méthode : Continuité Multi-Sessions & Qualité des Brutes',
+              sections: [
+                {
+                  title: '1. Suivi de Projet sur Plusieurs Nuits',
+                  content: [
+                    'Conserver les coordonnées exactes et l’angle de caméra noté.',
+                    'Écarter les poses affectées par le vent ou des passages nuageux denses.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
         en: {
@@ -1892,6 +1962,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod3-pdf3-en',
+              name: 'Multi-Night Sheet: Repeatable Framing & Sub Culling (PDF)',
+              title: 'Method Sheet: Multi-Session Continuity & Frame Quality',
+              sections: [
+                {
+                  title: '1. Multi-Night Projects',
+                  content: [
+                    'Record exact target coordinates and camera orientation.',
+                    'Cull subs impacted by wind gusts or heavy clouds.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
       },
@@ -1906,9 +1990,9 @@ export default function App() {
       badgeFr: '⚡ SUPER PROMO',
       badgeEn: '⚡ SPECIAL PROMO',
       descFr:
-        'Capteurs CMOS (IMX533, IMX571), Gain HCG, Darks/Flats/Bias et imagerie SHO (Palette Hubble) ou Dual-Band HOO en ville.',
+        'Capteurs CMOS (IMX533, IMX571), Gain HCG, Darks/Flats/Bias, imagerie SHO ou Dual-Band en ville et 3 fiches PDF.',
       descEn:
-        'CMOS sensors (IMX533, IMX571), HCG Gain, Darks/Flats/Bias, and SHO (Hubble Palette) or Dual-Band HOO city imaging.',
+        'CMOS sensors (IMX533, IMX571), HCG Gain, Darks/Flats/Bias, SHO or Dual-Band city imaging, and 3 PDF sheets.',
       image:
         'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=80',
       links: paymentLinks.module4,
@@ -2043,6 +2127,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod4-pdf3',
+              name: 'Fiche Stratégie : Temps de Pose Total & Palette SHO/HOO (PDF)',
+              title: 'Fiche Stratégie : Maximiser le Rapport Signal/Bruit',
+              sections: [
+                {
+                  title: '1. Répartition du Temps d’Intégration',
+                  content: [
+                    'Privilégier la durée totale de pose plutôt que de multiplier les réglages expérimentaux.',
+                    'Surveiller la propreté des couches OIII et SII avant assemblage.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
         en: {
@@ -2169,6 +2267,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod4-pdf3-en',
+              name: 'Strategy Sheet: Integration Time & SHO/HOO Balance (PDF)',
+              title: 'Strategy Sheet: Building High-SNR Narrowband Stacks',
+              sections: [
+                {
+                  title: '1. Integration Planning',
+                  content: [
+                    'Prioritize total integration time over constant setting tweaks.',
+                    'Inspect OIII and SII signal cleanliness before channel blending.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
       },
@@ -2183,9 +2295,9 @@ export default function App() {
       badgeFr: '⚡ SUPER PROMO',
       badgeEn: '⚡ SPECIAL PROMO',
       descFr:
-        'Obtenir des étoiles ponctuelles : courbe en V (HFR), calcul de la CFZ, compensation du backlash et suivi PHD2 sub-arcseconde.',
+        'Obtenir des étoiles ponctuelles : courbe en V (HFR), calcul de la CFZ, compensation du backlash, PHD2 et 3 fiches PDF.',
       descEn:
-        'Achieve pinpoint stars: V-curve autofocus (HFR), CFZ calculation, backlash compensation, and sub-arcsecond PHD2 guiding.',
+        'Achieve pinpoint stars: V-curve autofocus (HFR), CFZ calculation, backlash compensation, PHD2, and 3 PDF sheets.',
       image:
         'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=900&q=80',
       links: paymentLinks.module5,
@@ -2318,6 +2430,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod5-pdf3',
+              name: 'Fiche Dérive Thermique : Suivre le HFR au Fil de la Nuit (PDF)',
+              title: 'Fiche Dérive Thermique : Maintenir le Foyer Quand il Refroidit',
+              sections: [
+                {
+                  title: '1. Prévenir la Perte de Netteté',
+                  content: [
+                    'Surveiller l’évolution du HFR lorsque la température chute rapidement.',
+                    'Éviter d’attendre que les étoiles gonflent visiblement avant de relancer un autofocus.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
         en: {
@@ -2442,6 +2568,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod5-pdf3-en',
+              name: 'Thermal Drift Sheet: Tracking HFR Across the Night (PDF)',
+              title: 'Thermal Drift Sheet: Holding Focus as Temperatures Drop',
+              sections: [
+                {
+                  title: '1. Protecting Star Sharpness',
+                  content: [
+                    'Watch HFR trends during rapid temperature drops.',
+                    'Trigger refocus runs before stars visibly soften.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
       },
@@ -2456,9 +2596,9 @@ export default function App() {
       badgeFr: '⚡ SUPER PROMO',
       badgeEn: '⚡ SPECIAL PROMO',
       descFr:
-        "De l'empilement brut au chef-d'œuvre : GraXpert AI, SPCC, déconvolution, Starless et GHS.",
+        "De l'empilement brut au chef-d'œuvre : GraXpert AI, SPCC, Starless, GHS, comparateur interactif et 3 fiches PDF.",
       descEn:
-        'From raw stack to masterpiece: GraXpert AI, SPCC, deconvolution, Starless, and GHS.',
+        'From raw stack to masterpiece: GraXpert AI, SPCC, Starless, GHS, interactive slider, and 3 PDF sheets.',
       image:
         'https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=900&q=80',
       links: paymentLinks.module6,
@@ -2592,6 +2732,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod6-pdf3',
+              name: 'Fiche Rendu Final : Export Web, Impression & Partage (PDF)',
+              title: 'Fiche Rendu Final : Préparer Ses Images Sans Perte de Qualité',
+              sections: [
+                {
+                  title: '1. Contrôle Avant Export',
+                  content: [
+                    'Vérifier les détails dans les zones sombres et les hautes lumières à 100 %.',
+                    'Archiver la version pleine résolution et préparer l’export adapté au partage.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
         en: {
@@ -2717,6 +2871,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod6-pdf3-en',
+              name: 'Finishing Sheet: Exporting for Web, Print & Archive (PDF)',
+              title: 'Finishing Sheet: Delivering Clean Final Images',
+              sections: [
+                {
+                  title: '1. Final Checks',
+                  content: [
+                    'Inspect shadow and highlight detail at full resolution before finishing.',
+                    'Keep a master archive alongside versions sized for sharing.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
       },
@@ -2731,9 +2899,9 @@ export default function App() {
       badgeFr: '⚡ SUPER PROMO',
       badgeEn: '⚡ SPECIAL PROMO',
       descFr:
-        'Voyager léger sous les ciels Bortle 1 : traqueurs nomades, règle NPF, Samyang 135mm f/2 et arches de la Voie Lactée.',
+        'Voyager léger sous les ciels Bortle 1 : traqueurs nomades, règle NPF, arches de la Voie Lactée et 3 fiches PDF.',
       descEn:
-        'Travel light under Bortle 1 skies: portable star trackers, NPF rule, Samyang 135mm f/2, and Milky Way arches.',
+        'Travel light under Bortle 1 skies: portable star trackers, NPF rule, Milky Way arches, and 3 PDF sheets.',
       image:
         'https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?auto=format&fit=crop&w=900&q=80',
       links: paymentLinks.bonus,
@@ -2867,6 +3035,20 @@ export default function App() {
                 },
               ],
             },
+            {
+              id: 'mod7-pdf3',
+              name: 'Fiche Panorama : Chevauchement, Horizon & Composition (PDF)',
+              title: 'Fiche Panorama : Réussir l’Assemblage d’une Arche Céleste',
+              sections: [
+                {
+                  title: '1. Composition & Prise de Vue',
+                  content: [
+                    'Maintenir environ 25–30 % de recouvrement entre les vues successives.',
+                    'Choisir un premier plan stable et lisible même par faible luminosité.',
+                  ],
+                },
+              ],
+            },
           ] as DownloadDoc[],
         },
         en: {
@@ -2989,6 +3171,20 @@ export default function App() {
                   content: [
                     'Scout terrain in daylight and keep spare batteries warm.',
                     'Overlap panorama frames by ~25–30%.',
+                  ],
+                },
+              ],
+            },
+            {
+              id: 'mod7-pdf3-en',
+              name: 'Panorama Sheet: Overlap, Horizon & Framing (PDF)',
+              title: 'Panorama Sheet: Clean Sky & Milky Way Stitching',
+              sections: [
+                {
+                  title: '1. Framing & Overlap',
+                  content: [
+                    'Keep roughly 25–30% overlap between adjacent frames.',
+                    'Anchor your shot with a solid foreground subject.',
                   ],
                 },
               ],
@@ -4290,8 +4486,8 @@ export default function App() {
                       </h4>
                       <p className="text-sm text-slate-300 leading-relaxed">
                         {lang === 'fr'
-                          ? 'Débloquez instantanément les 7 masterclasses, les 6 simulateurs optiques interactifs, les quiz et les guides PDF A4 imprimables.'
-                          : 'Instantly unlock all 7 masterclasses, 6 interactive optical simulators, quizzes, and printable A4 PDF guides.'}
+                          ? 'Débloquez instantanément les 7 masterclasses, les 6 simulateurs interactifs, les 21 fiches PDF A4 imprimables, le quiz et le certificat.'
+                          : 'Instantly unlock all 7 masterclasses, 6 interactive calculators, 21 printable A4 PDF sheets, quizzes, and your certificate.'}
                       </p>
                     </div>
                   </div>
@@ -5271,7 +5467,7 @@ export default function App() {
         {activeTab === 'pack' && (
           <div className="max-w-xl mx-auto bg-slate-900 border border-amber-500/40 rounded-3xl p-8 md:p-10 text-center space-y-6 shadow-2xl">
             <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase tracking-widest">
-              ⚡ SUPER PROMO — 7 Modules + 6 Simulateurs + PDF
+              ⚡ SUPER PROMO — 7 Modules + 6 Simulateurs + 21 PDF
             </span>
             <h2 className="text-3xl font-black text-white">
               {currentT.packTitle}
