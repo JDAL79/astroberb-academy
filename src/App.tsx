@@ -952,35 +952,35 @@ export default function App() {
 
   const paymentLinks = {
     module1: {
-      stripe: 'https://buy.stripe.com/aFa5kw6fXa5Q0sf51C7EQ09',
+      stripe: 'https://buy.stripe.com/9B67sE6fX1zk5MzfGg7EQ0p',
       paypal: 'https://www.paypal.com/ncp/payment/LMB2SKR5RZWKC',
     },
     module2: {
-      stripe: 'https://buy.stripe.com/5kQ28keMt7XIgrdeCc7EQ0h',
+      stripe: 'https://buy.stripe.com/5kQ8wIeMt7XIa2Pcu47EQ0o',
       paypal: 'https://www.paypal.com/ncp/payment/8Z9ZB45RMLB3U',
     },
     module3: {
-      stripe: 'https://buy.stripe.com/28E7sE1ZHem6b6TeCc7EQ0b',
+      stripe: 'https://buy.stripe.com/9B69AM7k11zk5Mzdy87EQ0n',
       paypal: 'https://www.paypal.com/ncp/payment/AFDTR97B9X2FA',
     },
     module4: {
-      stripe: 'https://buy.stripe.com/7sYaEQ7k11zk5Mzcu47EQ0c',
+      stripe: 'https://buy.stripe.com/eVqbIU0VDb9Ufn9cu47EQ0m',
       paypal: 'https://www.paypal.com/ncp/payment/EGRE68P5BA67U',
     },
     module5: {
-      stripe: 'https://buy.stripe.com/aFa3cogUBgue1wj1Pq7EQ0d',
+      stripe: 'https://buy.stripe.com/9B6aEQawd0vgdf1alW7EQ0l',
       paypal: 'https://www.paypal.com/ncp/payment/25J3HYPPFY574',
     },
     module6: {
-      stripe: 'https://buy.stripe.com/3cI6oA7k1fqa8YLalW7EQ0e',
+      stripe: 'https://buy.stripe.com/fZu3coeMt0vga2P79K7EQ0k',
       paypal: 'https://www.paypal.com/ncp/payment/W8TSC7CLEJKXJ',
     },
     bonus: {
-      stripe: 'https://buy.stripe.com/3cIaEQ0VD6TE2An3Xy7EQ0f',
+      stripe: 'https://buy.stripe.com/aFa7sE5bT6TEcaXgKk7EQ0j',
       paypal: 'https://www.paypal.com/ncp/payment/9EZATTGH4W2GE',
     },
     packIntegral: {
-      stripe: 'https://buy.stripe.com/bJe6oA1ZH1zk7UHcu47EQ0g',
+      stripe: 'https://buy.stripe.com/28EdR20VD2DocaX3Xy7EQ0i',
       paypal: 'https://www.paypal.com/ncp/payment/ZWL6BDVYDR5XG',
     },
   };
