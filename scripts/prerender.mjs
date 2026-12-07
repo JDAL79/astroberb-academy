@@ -9,7 +9,7 @@ if (!fs.existsSync(distIndexPath)) {
 }
 
 const prerenderedContent = `
-<noscript id="astroberb-static-content">
+<div id="astroberb-static-content">
   <header>
     <h1>Astroberb Academy</h1>
     <p>Le Collectif d'Astronomes Amateurs — Astronomie générale et Astrophotographie</p>
@@ -26,7 +26,7 @@ const prerenderedContent = `
       <p>Module à la carte : 9,99 $ CAD • Pack Intégral 7-en-1 : 49,99 $ CAD.</p>
     </section>
   </main>
-</noscript>
+</div>
 `;
 
 let html = fs.readFileSync(distIndexPath, 'utf8');
