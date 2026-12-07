@@ -386,7 +386,6 @@ export default function App() {
     }
   };
 
-  // WCAG 1.1.1 : logo adjacent au texte marqué alt="" + aria-hidden="true"
   const AstroberbLogo = ({ className = 'w-10 h-10' }: { className?: string }) => (
     <div
       className={`relative rounded-2xl overflow-hidden shadow-xl border border-cyan-400/60 bg-black transition-transform duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center ${className}`}
@@ -565,10 +564,10 @@ export default function App() {
       skipToMain: 'Aller au contenu principal',
       title: 'Astroberb Academy',
       subtitle:
-        "Le Collectif d'Astronomes Amateurs — Astronomie générale et Astrophotographie",
+        "Astroberb Academy — Le Collectif d'Astronomes Amateurs en Astronomie & Astrophotographie",
       heroBadge: '⚡ SUPER PROMO • ENFIN SIMPLE & SANS PRISE DE TÊTE',
       heroDesc:
-        "Bienvenue sur notre plateforme ! Nous sommes un groupe de passionnés d'astronomie réunis pour partager nos astuces de terrain : formules optiques, montures harmoniques (Juwei-17, UMi-17S, AM5), automatisation N.I.N.A./ASIAIR et traitement PixInsight & Siril.",
+        "Bienvenue sur Astroberb Academy ! Nous sommes un groupe de passionnés d'astronomie réunis pour partager nos astuces de terrain : formules optiques, montures harmoniques (Juwei-17, UMi-17S, AM5), automatisation N.I.N.A./ASIAIR et traitement PixInsight & Siril.",
       simplePathTitle: '✨ Votre Parcours Sans Prise de Tête en 3 Étapes',
       simpleStep1Title: '1. Choisir & régler sans se tromper',
       simpleStep1Desc:
@@ -753,10 +752,10 @@ export default function App() {
       skipToMain: 'Skip to main content',
       title: 'Astroberb Academy',
       subtitle:
-        'The Amateur Astronomers Collective — General Astronomy & Astrophotography',
+        'Astroberb Academy — The Amateur Astronomers Collective in Astronomy & Astrophotography',
       heroBadge: '⚡ SPECIAL PROMO • SIMPLE & HASSLE-FREE',
       heroDesc:
-        'Welcome to our platform! We are a group of astronomy enthusiasts sharing our field tips: optical formulas, strainwave mounts (Juwei-17, UMi-17S, AM5), N.I.N.A./ASIAIR automation, and PixInsight & Siril processing.',
+        'Welcome to Astroberb Academy! We are a group of astronomy enthusiasts sharing our field tips: optical formulas, strainwave mounts (Juwei-17, UMi-17S, AM5), N.I.N.A./ASIAIR automation, and PixInsight & Siril processing.',
       simplePathTitle: '✨ Your Hassle-Free Path in 3 Clear Steps',
       simpleStep1Title: '1. Choose & dial in without guesswork',
       simpleStep1Desc:
@@ -3358,7 +3357,7 @@ export default function App() {
           : 'bg-[#030712] text-slate-100 selection:bg-cyan-500 selection:text-slate-950'
       }`}
     >
-      {/* WCAG 2.4.1 : Lien d'évitement (Skip link) sans display:none, visible au focus clavier */}
+      {/* WCAG 2.4.1 : Lien d'évitement (Skip link) sans display:none */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-cyan-400 focus:text-slate-950 focus:font-black focus:text-xs focus:shadow-2xl"
@@ -3439,9 +3438,12 @@ export default function App() {
               aria-label={lang === 'fr' ? 'Navigation principale' : 'Primary navigation'}
               className="flex items-center justify-center space-x-6 text-sm border-t border-slate-700 pt-2.5 md:border-t-0 md:pt-0 font-medium"
             >
-              <button
-                type="button"
-                onClick={() => setActiveTab('home')}
+              <a
+                href="#catalogue"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveTab('home');
+                }}
                 className={
                   activeTab === 'home'
                     ? `${
@@ -3451,10 +3453,13 @@ export default function App() {
                 }
               >
                 <span aria-hidden="true">✨</span> {currentT.catalog}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('glossary')}
+              </a>
+              <a
+                href="#lexique"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveTab('glossary');
+                }}
                 className={
                   activeTab === 'glossary'
                     ? `${
@@ -3464,10 +3469,11 @@ export default function App() {
                 }
               >
                 <span aria-hidden="true">📖</span> {currentT.glossaryNav}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </a>
+              <a
+                href="#acces-membre"
+                onClick={(e) => {
+                  e.preventDefault();
                   setVipStatus(null);
                   setActiveTab('vip');
                 }}
@@ -3480,7 +3486,7 @@ export default function App() {
                 }
               >
                 <span aria-hidden="true">🔑</span> {currentT.vipSection}
-              </button>
+              </a>
             </nav>
 
             <div className="hidden md:flex items-center space-x-2.5">
@@ -3521,9 +3527,12 @@ export default function App() {
               >
                 <span aria-hidden="true">🌐</span> {lang.toUpperCase()}
               </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('pack')}
+              <a
+                href="#pack-integral"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveTab('pack');
+                }}
                 className={`px-3.5 py-2 rounded-xl font-bold text-xs shadow-lg hover:opacity-95 transition text-white animate-pulse border ${
                   nightVision
                     ? 'bg-rose-800 border-rose-400'
@@ -3531,7 +3540,7 @@ export default function App() {
                 }`}
               >
                 {currentT.packBtnShort}
-              </button>
+              </a>
             </div>
           </div>
 
@@ -3670,7 +3679,7 @@ export default function App() {
       >
         {/* VUE LEXIQUE / GLOSSAIRE */}
         {activeTab === 'glossary' && (
-          <div className="max-w-4xl mx-auto space-y-8">
+          <div id="lexique" className="max-w-4xl mx-auto space-y-8">
             <div className="text-center space-y-3">
               <span
                 className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border ${
@@ -3770,7 +3779,7 @@ export default function App() {
         )}
 
         {activeTab === 'home' && (
-          <div className="space-y-16">
+          <div id="catalogue" className="space-y-16">
             {/* HERO SECTION — Unique <h1> de la page d'accueil (WCAG 2.4.6) */}
             <div
               className={`text-center py-14 px-4 md:px-12 rounded-3xl border space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-sm ${
@@ -4406,7 +4415,6 @@ export default function App() {
 
                       <div>
                         <div className="h-52 overflow-hidden relative">
-                          {/* Image décorative associée à un titre et résumé adjacents */}
                           <img
                             src={mod.image}
                             alt=""
@@ -5166,7 +5174,6 @@ export default function App() {
                   {currentT.calcCompareTitle}
                 </h2>
                 <div className="relative h-64 md:h-80 rounded-2xl overflow-hidden border border-slate-500 select-none">
-                  {/* WCAG 1.1.1 : images informatives sans légende textuelle adjacente -> alt descriptif */}
                   <img
                     src="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1000&q=80"
                     alt={lang === 'fr' ? 'Rendu final après traitement GraXpert, SPCC et GHS' : 'Final image after GraXpert, SPCC, and GHS processing'}
@@ -5557,7 +5564,7 @@ export default function App() {
         )}
 
         {activeTab === 'pack' && (
-          <div className="max-w-xl mx-auto bg-slate-900 border border-amber-400 rounded-3xl p-8 md:p-10 text-center space-y-6 shadow-2xl">
+          <div id="pack-integral" className="max-w-xl mx-auto bg-slate-900 border border-amber-400 rounded-3xl p-8 md:p-10 text-center space-y-6 shadow-2xl">
             <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/60 text-xs font-extrabold uppercase tracking-widest">
               ⚡ SUPER PROMO — 7 Modules + 6 Simulateurs + 21 PDF
             </span>
@@ -5595,7 +5602,7 @@ export default function App() {
         )}
 
         {activeTab === 'vip' && (
-          <div className="max-w-lg mx-auto bg-slate-900 border border-slate-600 rounded-3xl p-8 md:p-10 shadow-2xl space-y-6">
+          <div id="acces-membre" className="max-w-lg mx-auto bg-slate-900 border border-slate-600 rounded-3xl p-8 md:p-10 shadow-2xl space-y-6">
             <h1 className="text-2xl font-bold text-center">
               <span aria-hidden="true">🔑</span> {currentT.vipSection}
             </h1>
