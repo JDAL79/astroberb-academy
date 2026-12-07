@@ -18,12 +18,20 @@ const prerenderedContent = `
     <section>
       <h2>Formations, Simulateurs &amp; Fiches Techniques PDF</h2>
       <p>
-        Plateforme d'apprentissage en astronomie et astrophotographie : choix des optiques et
-        backfocus 55 mm, montures harmoniques (Juwei-17, Proxisky UMi-17S, ZWO AM5),
-        automatisation N.I.N.A. et ASIAIR, caméras refroidies et filtres bande étroite,
-        autofocus EAF et guidage PHD2, traitement Siril et PixInsight, et grand champ.
+        Astroberb Academy accompagne les astronomes amateurs et astrophotographes de la sélection
+        du matériel jusqu'au traitement d'image final : choix des optiques (lunettes apochromatiques,
+        Newton, Ritchey-Chrétien), calcul d'échantillonnage, backfocus 55 mm et correction du tilt,
+        montures harmoniques (Juwei-17, Proxisky UMi-17S, ZWO AM5), mise en station polaire et
+        autoguidage PHD2, automatisation nocturne avec N.I.N.A. et ASIAIR, caméras CMOS refroidies
+        et filtres bande étroite (Dual-Band, SHO), mise au point motorisée EAF et zone critique de
+        focus (CFZ), traitement Siril et PixInsight (GraXpert, SPCC, étirement GHS), ainsi que la
+        photographie grand champ et la règle NPF.
       </p>
-      <p>Module à la carte : 9,99 $ CAD • Pack Intégral 7-en-1 : 49,99 $ CAD.</p>
+      <p>
+        Chaque formation inclut des chapitres guidés, des simulateurs interactifs et des fiches
+        techniques PDF A4 imprimables utilisables sur le terrain, avec un accès à vie.
+        Module à la carte : 9,99 $ CAD • Pack Intégral 7-en-1 : 49,99 $ CAD.
+      </p>
     </section>
   </main>
 </div>
