@@ -267,6 +267,14 @@ export default function App() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
 
+  // Retire le bloc pré-rendu statique au montage React pour éviter tout doublon de H1 dans le DOM actif
+  useEffect(() => {
+    const staticNode = document.getElementById('astroberb-static-content');
+    if (staticNode) {
+      staticNode.remove();
+    }
+  }, []);
+
   const handleToggleLang = (nextLang: 'fr' | 'en') => {
     setLang(nextLang);
     setCurrentSlideIndex(0);
@@ -674,7 +682,7 @@ export default function App() {
       footerRights: 'Tous droits réservés.',
       termsLink: 'Conditions Générales de Vente (CGV)',
       privacyLink: 'Politique de Confidentialité',
-      contactSupport: 'Support du Collectif',
+      contactSupport: 'Contacter le support Astroberb',
       closeBtn: 'Fermer',
       prevSlide: '◀ Chapitre précédent',
       nextSlide: 'Chapitre suivant ▶',
@@ -863,7 +871,7 @@ export default function App() {
       footerRights: 'All rights reserved.',
       termsLink: 'Terms of Sale (TOS)',
       privacyLink: 'Privacy Policy',
-      contactSupport: 'Collective Support',
+      contactSupport: 'Contact Astroberb support',
       closeBtn: 'Close',
       prevSlide: '◀ Previous Chapter',
       nextSlide: 'Next Chapter ▶',
@@ -3397,7 +3405,11 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleToggleLang(lang === 'fr' ? 'en' : 'fr')}
-                  aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'}
+                  aria-label={
+                    lang === 'fr'
+                      ? `${lang.toUpperCase()} — Switch to English`
+                      : `${lang.toUpperCase()} — Passer en français`
+                  }
                   className={`px-2 py-1.5 rounded-xl text-xs font-bold border transition ${
                     nightVision
                       ? 'bg-rose-950 border-rose-500 text-rose-200'
@@ -3409,7 +3421,6 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setNightVision(!nightVision)}
-                  aria-label={lang === 'fr' ? 'Activer ou désactiver le mode nuit rouge' : 'Toggle red night mode'}
                   aria-pressed={nightVision}
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
                     nightVision
@@ -3518,7 +3529,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleToggleLang(lang === 'fr' ? 'en' : 'fr')}
-                aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'}
+                aria-label={
+                  lang === 'fr'
+                    ? `${lang.toUpperCase()} — Switch to English`
+                    : `${lang.toUpperCase()} — Passer en français`
+                }
                 className={`px-3 py-2 rounded-xl text-xs font-bold border transition ${
                   nightVision
                     ? 'bg-rose-950 border-rose-500 text-rose-200'
@@ -4309,7 +4324,7 @@ export default function App() {
             )}
 
             {/* CATALOGUE DES COURSES ET OFFRE INTÉGRALE */}
-            <div className="space-y-8">
+            <div id="modules" className="space-y-8">
               <div
                 className={`flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-4 ${
                   nightVision ? 'border-rose-700' : 'border-slate-700'
@@ -4637,7 +4652,7 @@ export default function App() {
             </div>
 
             {/* SECTION FAQ ACCORDEON */}
-            <div className="space-y-4 pt-6 max-w-3xl mx-auto">
+            <div id="questions-frequentes" className="space-y-4 pt-6 max-w-3xl mx-auto">
               <h2 className="text-2xl font-black text-center">
                 {currentT.faqTitle}
               </h2>
@@ -5686,6 +5701,7 @@ export default function App() {
 
       {!fieldMode && (
         <footer
+          id="politique-confidentialite"
           className={`border-t py-10 mt-20 text-xs ${
             nightVision
               ? 'border-rose-700 bg-[#120101] text-rose-200'
@@ -5742,11 +5758,10 @@ export default function App() {
               </h2>
               <button
                 type="button"
-                aria-label={currentT.closeBtn}
                 onClick={() => setLegalModal(null)}
                 className="text-slate-300 hover:text-white text-xl font-bold px-2"
               >
-                ✕
+                {currentT.closeBtn}
               </button>
             </div>
             {legalModal === 'terms' ? (
