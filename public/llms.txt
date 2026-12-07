@@ -1,0 +1,21 @@
+# Astroberb Academy
+> Le Collectif d'Astronomes Amateurs — Astronomie générale et Astrophotographie
+
+Site officiel : https://astroberb.com
+Contact : contact@astroberb.com
+
+## Ce que propose la plateforme
+Astroberb Academy regroupe des formations pratiques, des simulateurs interactifs et des fiches techniques PDF A4 imprimables pour l'astronomie et l'astrophotographie du ciel profond et du grand champ.
+
+## Offres
+- Module à la carte : 9,99 $ CAD par module (7 modules disponibles)
+- Pack Intégral 7-en-1 : 49,99 $ CAD (accès aux 7 modules, 6 simulateurs, 21 fiches PDF A4, lexique, suivi de progression et certificat)
+
+## Les 7 Modules
+1. Choisir son Télescope & ses Optiques (f/D, lunettes APO, Newton, échantillonnage, backfocus 55 mm, tilt)
+2. Montures Harmoniques & Mise en Station (Juwei-17, Proxisky UMi-17S, ZWO AM5, alignement polaire, guidage PHD2)
+3. Acquisition Automatisée (ASIAIR & N.I.N.A., Plate Solving ASTAP, dithering, retournement au méridien)
+4. Caméras Refroidies & Filtres Bande Étroite (IMX533, IMX571, Gain HCG, Darks/Flats/Bias, Dual-Band, SHO)
+5. Autofocus EAF & Autoguidage PHD2 (courbe en V, HFR, zone critique de focus CFZ, backlash)
+6. Traitement Avancé (Siril, PixInsight & Photoshop, GraXpert AI, SPCC, Starless, GHS)
+7. Module Bonus — Setup Nomade & Grand Champ (Voie Lactée, règle NPF, voyages en avion)
