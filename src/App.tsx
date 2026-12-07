@@ -386,7 +386,7 @@ export default function App() {
     }
   };
 
-  // WCAG 1.1.1 : logo adjacent au texte marqué décoratif (alt="" + aria-hidden) pour éviter le doublon lecteur d'écran
+  // WCAG 1.1.1 : logo adjacent au texte marqué alt="" + aria-hidden="true"
   const AstroberbLogo = ({ className = 'w-10 h-10' }: { className?: string }) => (
     <div
       className={`relative rounded-2xl overflow-hidden shadow-xl border border-cyan-400/60 bg-black transition-transform duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center ${className}`}
@@ -505,7 +505,7 @@ export default function App() {
       `<html lang="${lang}">`,
       '<head>',
       '<meta charset="UTF-8">',
-      `<title>${safeDocName} - Astroberb Academy</title>',
+      `<title>${safeDocName} - Astroberb Academy</title>`,
       '<style>',
       '@page { size: A4; margin: 16mm; }',
       "body { font-family: 'Segoe UI', Roboto, sans-serif; color: #0f172a; line-height: 1.55; padding: 15px; background: white; }",
@@ -1714,7 +1714,7 @@ export default function App() {
               subtitle: 'Du crépuscule à l’aube avec gestion des impondérables',
               bullets: [
                 'Structurez votre séquence en blocs : refroidissement, mise au point, centrage astrométrique, boucle d’acquisition, puis parcage.',
-                'Prévez une surveillance du guidage et de la mise au point pour rejeter automatiquement les poses dégradées par un passage nuageux.',
+                'Prévoyez une surveillance du guidage et de la mise au point pour rejeter automatiquement les poses dégradées par un passage nuageux.',
               ],
               proTip:
                 'Vérifiez l’heure astronomique de l’aube afin d’arrêter les poses avant que le ciel ne blanchisse.',
@@ -3346,7 +3346,6 @@ export default function App() {
     ? 'sepia hue-rotate-[-50deg] saturate-200 brightness-50'
     : '';
 
-  // Classes de bordure contrastées (>= 3:1 selon WCAG 1.4.11)
   const controlBorderClass = nightVision
     ? 'border-rose-400/80 focus:border-rose-300'
     : 'border-slate-500 focus:border-cyan-400';
@@ -3359,7 +3358,7 @@ export default function App() {
           : 'bg-[#030712] text-slate-100 selection:bg-cyan-500 selection:text-slate-950'
       }`}
     >
-      {/* WCAG 2.4.1 : Lien d'évitement (Skip link) accessible au clavier */}
+      {/* WCAG 2.4.1 : Lien d'évitement (Skip link) sans display:none, visible au focus clavier */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-cyan-400 focus:text-slate-950 focus:font-black focus:text-xs focus:shadow-2xl"
@@ -3664,7 +3663,11 @@ export default function App() {
       )}
 
       {/* CONTENU PRINCIPAL */}
-      <main id="main-content" className="max-w-7xl mx-auto px-4 py-10 flex-grow w-full">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="max-w-7xl mx-auto px-4 py-10 flex-grow w-full focus:outline-none"
+      >
         {/* VUE LEXIQUE / GLOSSAIRE */}
         {activeTab === 'glossary' && (
           <div className="max-w-4xl mx-auto space-y-8">
@@ -4403,6 +4406,7 @@ export default function App() {
 
                       <div>
                         <div className="h-52 overflow-hidden relative">
+                          {/* Image décorative associée à un titre et résumé adjacents */}
                           <img
                             src={mod.image}
                             alt=""
@@ -4930,7 +4934,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* SIMULATEURS — Bordures >= 3:1 (WCAG 1.4.11) & labels liés (htmlFor) */}
+            {/* SIMULATEURS */}
             {currentModule.calculatorType === 'sampling' && (
               <div className="space-y-5 bg-black/50 border border-cyan-500/60 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
@@ -5162,9 +5166,10 @@ export default function App() {
                   {currentT.calcCompareTitle}
                 </h2>
                 <div className="relative h-64 md:h-80 rounded-2xl overflow-hidden border border-slate-500 select-none">
+                  {/* WCAG 1.1.1 : images informatives sans légende textuelle adjacente -> alt descriptif */}
                   <img
                     src="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1000&q=80"
-                    alt={lang === 'fr' ? 'Exemple rendu final après traitement' : 'Sample final processed astrophoto'}
+                    alt={lang === 'fr' ? 'Rendu final après traitement GraXpert, SPCC et GHS' : 'Final image after GraXpert, SPCC, and GHS processing'}
                     className={`w-full h-full object-cover saturate-150 contrast-125 ${mediaNightClass}`}
                   />
                   <div
@@ -5173,7 +5178,7 @@ export default function App() {
                   >
                     <img
                       src="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1000&q=80"
-                      alt={lang === 'fr' ? 'Exemple image brute linéaire avant traitement' : 'Sample raw linear stack before processing'}
+                      alt={lang === 'fr' ? 'Image brute linéaire avant étirement et traitement' : 'Raw linear stack before stretching and processing'}
                       className={`w-full h-full object-cover brightness-[0.18] contrast-75 saturate-0 ${mediaNightClass}`}
                     />
                   </div>
