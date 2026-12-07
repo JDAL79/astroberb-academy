@@ -1205,6 +1205,7 @@ export default function App() {
       footerRights: 'Tous droits réservés.',
       termsLink: 'Conditions Générales de Vente (CGV)',
       privacyLink: 'Politique de Confidentialité',
+      shareFacebook: 'Partager sur Facebook',
       contactSupport: 'Contacter le support Astroberb',
       closeBtn: 'Fermer',
       prevSlide: '◀ Chapitre précédent',
@@ -1410,6 +1411,7 @@ export default function App() {
       footerRights: 'All rights reserved.',
       termsLink: 'Terms of Sale (TOS)',
       privacyLink: 'Privacy Policy',
+      shareFacebook: 'Share on Facebook',
       contactSupport: 'Contact Astroberb support',
       closeBtn: 'Close',
       prevSlide: '◀ Previous Chapter',
@@ -3907,7 +3909,6 @@ export default function App() {
     ? 'sepia hue-rotate-[-50deg] saturate-200 brightness-50'
     : '';
 
-  // WCAG 1.4.11 : bordures claires >= 3:1 sur fonds sombres et anneaux de focus visibles
   const controlBorderClass = nightVision
     ? 'border-2 border-rose-200 focus:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
     : 'border-2 border-slate-100 focus:border-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
@@ -6506,6 +6507,19 @@ export default function App() {
                 className={`px-3 py-1.5 rounded-xl hover:underline transition ${buttonBoundaryClass}`}
               >
                 {currentT.privacyLink}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleOpenLink(
+                    `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                      'https://astroberb.com/'
+                    )}`
+                  )
+                }
+                className={`px-3 py-1.5 rounded-xl hover:underline transition ${buttonBoundaryClass}`}
+              >
+                <span aria-hidden="true">📤</span> {currentT.shareFacebook}
               </button>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
