@@ -28,7 +28,7 @@ const prerenderedContent = `
   <main>
     <h1>Astroberb Academy : Formations &amp; Astrophotographie</h1>
     <p>
-      Bienvenue sur <strong>Astroberb Academy</strong>, la plateforme de formations et de cours dédiée
+      Bienvenue sur Astroberb Academy, la plateforme de formations et de cours dédiée
       à l'astronomie et à l'astrophotographie. Rédigés par le Collectif d'Astronomes Amateurs, nos
       7 cours et nos 21 guides techniques accompagnent chaque passionné sur le terrain. Vous avancez
       étape par étape, du choix des optiques jusqu'au traitement d'image final.
@@ -42,40 +42,40 @@ const prerenderedContent = `
         apochromatique ou que vous perfectionniez un télescope rapide.
       </p>
       <p>
-        <strong>Module 1 — Choisir son télescope et ses optiques :</strong> comparez les lunettes
+        Module 1 — Choisir son télescope et ses optiques : comparez les lunettes
         apochromatiques triplets ED, les quadruplets Petzval, les télescopes Newton, les
         Schmidt-Cassegrain et les Ritchey-Chrétien. Calculez votre échantillonnage selon le seeing
         local. Réglez votre backfocus à 55 mm et corrigez le tilt mécanique dans les coins.
       </p>
       <p>
-        <strong>Module 2 — Montures harmoniques et mise en station :</strong> maîtrisez les montures
+        Module 2 — Montures harmoniques et mise en station : maîtrisez les montures
         équatoriales à réducteurs harmoniques comme la Juwei-17, la Proxisky UMi-17S et la ZWO AM5.
         Réussissez votre alignement polaire sous une minute d'arc. Optimisez l'autoguidage PHD2
         avec des poses rapides de 0,5 à 1 seconde et un lestage central du trépied.
       </p>
       <p>
-        <strong>Module 3 — Acquisition automatisée avec ASIAIR et N.I.N.A. :</strong> configurez la
+        Module 3 — Acquisition automatisée avec ASIAIR et N.I.N.A. : configurez la
         résolution astrométrique ASTAP pour centrer vos cibles automatiquement. Programmez le
         dithering entre les poses pour supprimer le bruit de trame. Sécurisez le retournement au
         méridien et le parcage de fin de nuit.
       </p>
       <p>
-        <strong>Module 4 — Caméras refroidies et filtres bande étroite :</strong> exploitez le gain
+        Module 4 — Caméras refroidies et filtres bande étroite : exploitez le gain
         HCG sur les capteurs CMOS modernes comme l'IMX533 et l'IMX571. Réalisez vos Darks, Flats et
         Bias avec précision. Photographiez les nébuleuses en ville grâce aux filtres Dual-Band et SHO.
       </p>
       <p>
-        <strong>Module 5 — Autofocus EAF et autoguidage PHD2 :</strong> calculez votre zone
+        Module 5 — Autofocus EAF et autoguidage PHD2 : calculez votre zone
         critique de mise au point (CFZ) selon le rapport f/D. Réglez la courbe en V et la
         compensation du backlash par overshoot. Stabilisez vos étoiles tout au long de la nuit.
       </p>
       <p>
-        <strong>Module 6 — Traitement avancé dans Siril et PixInsight :</strong> retirez les
+        Module 6 — Traitement avancé dans Siril et PixInsight : retirez les
         gradients avec GraXpert au stade linéaire. Étalonnez les couleurs par photométrie SPCC.
         Séparez les étoiles et étirez vos nébuleuses avec GHS sans brûler les hautes lumières.
       </p>
       <p>
-        <strong>Module Bonus — Setup nomade et grand champ :</strong> préparez vos déplacements avec
+        Module Bonus — Setup nomade et grand champ : préparez vos déplacements avec
         des batteries conformes aux règles aériennes. Calculez le temps de pose maximal sur trépied
         fixe grâce à la règle NPF pour réussir vos arches de Voie Lactée.
       </p>
@@ -115,7 +115,7 @@ const prerenderedContent = `
       </p>
       <h3>Comment automatiser une nuit d'astrophotographie avec N.I.N.A. ou ASIAIR ?</h3>
       <p>
-        Enchaînez le refroidissement du capteur, le centrage par Plate Solving, l'autofocus EAF,
+        En enchaînant le refroidissement du capteur, le centrage par Plate Solving, l'autofocus EAF,
         l'autoguidage PHD2 et le dithering régulier avec retournement au méridien sécurisé.
       </p>
       <p>
@@ -140,6 +140,8 @@ const prerenderedContent = `
         Auteur et source : Astroberb Academy — Le Collectif d'Astronomes Amateurs.
         Paiements sécurisés via Stripe et PayPal. Support disponible à
         <a href="mailto:contact@astroberb.com">Contacter le support Astroberb (contact@astroberb.com)</a>.
+        Partager :
+        <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fastroberb.com%2F" rel="noopener noreferrer" target="_blank">Partager Astroberb Academy sur Facebook (ouvre dans une nouvelle fenêtre)</a>.
       </p>
     </footer>
   </main>
