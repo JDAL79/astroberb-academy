@@ -13,25 +13,24 @@ const prerenderedContent = `
   <header>
     <p><strong>Astroberb Academy</strong> — Le Collectif d'Astronomes Amateurs</p>
     <nav aria-label="Liens rapides">
-      <a href="#modules">Catalogue des 7 modules</a>
-      <a href="#questions-frequentes">Questions fréquentes</a>
-      <a href="#pack-integral">Pack Intégral 7-en-1</a>
-      <a href="#politique-confidentialite">Politique de confidentialité</a>
+      <a href="/#modules">Catalogue des 7 modules</a>
+      <a href="/#questions-frequentes">Questions fréquentes</a>
+      <a href="/#pack-integral">Pack Intégral 7-en-1</a>
+      <a href="/#politique-confidentialite">Politique de confidentialité</a>
       <a href="mailto:contact@astroberb.com">Support Astroberb</a>
     </nav>
   </header>
   <main>
     <h1>Astroberb Academy : Formations &amp; Astrophotographie</h1>
     <p>
-      Bienvenue sur Astroberb Academy, la plateforme du Collectif d'Astronomes Amateurs dédiée
-      à l'astronomie générale et à l'astrophotographie du ciel profond et du grand champ. Notre
-      objectif est de simplifier chaque étape sur le terrain, de la préparation de la soirée
-      jusqu'au traitement final des images.
+      Rédigé et maintenu par l'équipe d'Astroberb Academy (Le Collectif d'Astronomes Amateurs),
+      ce guide accompagne les passionnés d'astronomie et d'astrophotographie du ciel profond et du
+      grand champ, de la sélection optique jusqu'au traitement d'image final.
     </p>
     <section id="modules">
       <h2>7 Modules, Simulateurs Interactifs &amp; 21 Fiches PDF A4</h2>
       <p>
-        Explorez nos masterclasses couvrant le choix des tubes optiques (lunettes apochromatiques
+        Découvrez nos masterclasses couvrant le choix des tubes optiques (lunettes apochromatiques
         triplets ED et Petzval, Newton, Schmidt-Cassegrain, Ritchey-Chrétien), le calcul
         d'échantillonnage et du seeing, le réglage du backfocus 55 mm et la correction du tilt
         mécanique. Apprenez à maîtriser les montures équatoriales à réducteurs harmoniques
@@ -51,10 +50,16 @@ const prerenderedContent = `
       <p>
         En vérifiant le tirage mécanique de 55 mm, la rigidité du train optique, la mise en station
         polaire, la courbe en V de l'autofocus et un étirement progressif sans écrêter le fond de
-        ciel. Nos fiches PDF A4 et simulateurs accompagnent chaque étape sur le terrain.
+        ciel. Consultez nos <a href="/#modules">7 modules</a> et nos
+        <a href="/#pack-integral">offres d'accès à vie</a> pour appliquer ces méthodes sur le terrain.
+      </p>
+      <h3>Comment automatiser une nuit d'astrophotographie avec N.I.N.A. ou ASIAIR ?</h3>
+      <p>
+        En enchaînant le refroidissement du capteur, le centrage par Plate Solving, l'autofocus,
+        l'autoguidage et le dithering régulier avec retournement au méridien sécurisé.
       </p>
       <p>
-        Ressources logicielles de référence mentionnées dans le cursus :
+        Ressources logicielles de référence :
         <a href="https://siril.org/" rel="noopener noreferrer" target="_blank">Siril</a>,
         <a href="https://pixinsight.com/" rel="noopener noreferrer" target="_blank">PixInsight</a> et
         <a href="https://nighttime-imaging.eu/" rel="noopener noreferrer" target="_blank">N.I.N.A.</a>.
@@ -70,9 +75,10 @@ const prerenderedContent = `
     </section>
     <footer id="politique-confidentialite">
       <p>
-        Politique de confidentialité : Astroberb Academy traite les paiements via Stripe et PayPal,
-        enregistre la progression et les préférences localement dans le navigateur et répond aux
-        demandes d'accès ou de support à <a href="mailto:contact@astroberb.com">contact@astroberb.com</a>.
+        Auteur et source : Astroberb Academy — Le Collectif d'Astronomes Amateurs.
+        Politique de confidentialité : les paiements sont traités via Stripe et PayPal, la
+        progression et les préférences sont enregistrées localement dans le navigateur, et le
+        support est disponible à <a href="mailto:contact@astroberb.com">contact@astroberb.com</a>.
       </p>
     </footer>
   </main>
