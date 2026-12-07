@@ -14,8 +14,9 @@ const prerenderedContent = `
     <p><strong>Astroberb Academy</strong> — Le Collectif d'Astronomes Amateurs</p>
     <nav aria-label="Liens rapides">
       <a href="#modules">Catalogue des 7 modules</a>
-      <a href="#lexique">Lexique astro</a>
+      <a href="#questions-frequentes">Questions fréquentes</a>
       <a href="#pack-integral">Pack Intégral 7-en-1</a>
+      <a href="#politique-confidentialite">Politique de confidentialité</a>
       <a href="mailto:contact@astroberb.com">Support Astroberb</a>
     </nav>
   </header>
@@ -24,8 +25,8 @@ const prerenderedContent = `
     <p>
       Bienvenue sur Astroberb Academy, la plateforme du Collectif d'Astronomes Amateurs dédiée
       à l'astronomie générale et à l'astrophotographie du ciel profond et du grand champ. Notre
-      objectif est de simplifier chaque étape de la pratique sur le terrain, de la préparation de
-      la soirée jusqu'au traitement final des images.
+      objectif est de simplifier chaque étape sur le terrain, de la préparation de la soirée
+      jusqu'au traitement final des images.
     </p>
     <section id="modules">
       <h2>7 Modules, Simulateurs Interactifs &amp; 21 Fiches PDF A4</h2>
@@ -45,14 +46,35 @@ const prerenderedContent = `
         étirement GHS) et réussissez vos sorties grand champ avec la règle NPF.
       </p>
     </section>
+    <section id="questions-frequentes">
+      <h2>Comment réussir ses réglages optiques et son traitement photo ?</h2>
+      <p>
+        En vérifiant le tirage mécanique de 55 mm, la rigidité du train optique, la mise en station
+        polaire, la courbe en V de l'autofocus et un étirement progressif sans écrêter le fond de
+        ciel. Nos fiches PDF A4 et simulateurs accompagnent chaque étape sur le terrain.
+      </p>
+      <p>
+        Ressources logicielles de référence mentionnées dans le cursus :
+        <a href="https://siril.org/" rel="noopener noreferrer" target="_blank">Siril</a>,
+        <a href="https://pixinsight.com/" rel="noopener noreferrer" target="_blank">PixInsight</a> et
+        <a href="https://nighttime-imaging.eu/" rel="noopener noreferrer" target="_blank">N.I.N.A.</a>.
+      </p>
+    </section>
     <section id="pack-integral">
       <h2>Offres d'Accès à Vie</h2>
       <p>
-        Chaque module est accessible à la carte à 9,99 $ CAD, ou en Pack Intégral 7-en-1 à
+        Chaque module est disponible à la carte à 9,99 $ CAD, ou en Pack Intégral 7-en-1 à
         49,99 $ CAD incluant les 7 modules, 6 simulateurs, 21 fiches PDF A4 imprimables, le
         lexique technique, le suivi de progression et le certificat.
       </p>
     </section>
+    <footer id="politique-confidentialite">
+      <p>
+        Politique de confidentialité : Astroberb Academy traite les paiements via Stripe et PayPal,
+        enregistre la progression et les préférences localement dans le navigateur et répond aux
+        demandes d'accès ou de support à <a href="mailto:contact@astroberb.com">contact@astroberb.com</a>.
+      </p>
+    </footer>
   </main>
 </div>
 `;
