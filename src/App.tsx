@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 const SUPPORT_EMAIL = 'contact@astroberb.com';
 const VERIFY_CODE_ENDPOINT = '/api/verify-code';
@@ -46,6 +46,48 @@ interface GlossaryItem {
   moduleRef: number;
 }
 
+interface AstroHourForecast {
+  time: string;
+  cloudCover: number;
+  cloudLow: number;
+  cloudMid: number;
+  cloudHigh: number;
+  tempC: number;
+  humidity: number;
+  dewPointC: number;
+  windKmh: number;
+}
+
+interface AstroWeatherData {
+  placeName: string;
+  lat: number;
+  lon: number;
+  sunsetStr: string;
+  astroDuskStr: string;
+  astroDawnStr: string;
+  sunriseStr: string;
+  moonIlluminationPct: number;
+  moonPhaseLabelFr: string;
+  moonPhaseLabelEn: string;
+  currentClarityScore: number;
+  currentClarityLabelFr: string;
+  currentClarityLabelEn: string;
+  dewAlertFr: string;
+  dewAlertEn: string;
+  hours: AstroHourForecast[];
+}
+
+interface VisibleTargetItem {
+  nameFr: string;
+  nameEn: string;
+  catalog: string;
+  typeFr: string;
+  typeEn: string;
+  bestMonths: number[];
+  filterTipFr: string;
+  filterTipEn: string;
+}
+
 const escapeHtml = (str: string): string =>
   str
     .replace(/&/g, '&amp;')
@@ -58,6 +100,220 @@ const clampNumber = (raw: number, min: number, max: number, fallback: number): n
   if (Number.isNaN(raw) || !Number.isFinite(raw)) return fallback;
   return Math.max(min, Math.min(max, raw));
 };
+
+// Calcul astronomique local des crépuscules/levers/couchers (altitude solaire -18° pour la nuit astronomique)
+const RAD = Math.PI / 180;
+const DEG = 180 / Math.PI;
+
+function getJulianDate(date: Date): number {
+  return date.getTime() / 86400000 - 0.5 + 2440587.5;
+}
+
+function getSunDeclinationAndEqTime(jd: number): { decl: number; eqTimeMin: number } {
+  const n = jd - 2451545.0;
+  const g = ((357.529 + 0.98560028 * n) % 360) * RAD;
+  const q = ((280.459 + 0.98564736 * n) % 360) * RAD;
+  const L =
+    (q + (1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD) % (2 * Math.PI);
+  const e = (23.439 - 0.00000036 * n) * RAD;
+  const decl = Math.asin(Math.sin(e) * Math.sin(L));
+  let ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  if (ra < 0) ra += 2 * Math.PI;
+  let eqDeg = (q - ra) * DEG;
+  while (eqDeg > 180) eqDeg -= 360;
+  while (eqDeg < -180) eqDeg += 360;
+  return { decl, eqTimeMin: eqDeg * 4 };
+}
+
+function formatLocalTimeFromMinutes(
+  utcMinutes: number,
+  offsetMinutes: number,
+  locale: 'fr-FR' | 'en-US'
+): string {
+  let localMin = (utcMinutes + offsetMinutes) % 1440;
+  if (localMin < 0) localMin += 1440;
+  const hh = Math.floor(localMin / 60) % 24;
+  const mm = Math.floor(localMin % 60);
+  const d = new Date();
+  d.setHours(hh, mm, 0, 0);
+  return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+}
+
+function computeSunEvents(lat: number, lon: number, date: Date, locale: 'fr-FR' | 'en-US') {
+  const startOfDayUtc = Date.UTC(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    12,
+    0,
+    0
+  );
+  const jdNoon = getJulianDate(new Date(startOfDayUtc));
+  const { decl, eqTimeMin } = getSunDeclinationAndEqTime(jdNoon);
+  const latRad = lat * RAD;
+  const solarNoonUtcMin = 720 - lon * 4 - eqTimeMin;
+  const tzOffsetMin = -date.getTimezoneOffset();
+
+  const angleForZenith = (zenithDeg: number): string | null => {
+    const cosH =
+      (Math.cos(zenithDeg * RAD) - Math.sin(latRad) * Math.sin(decl)) /
+      (Math.cos(latRad) * Math.cos(decl));
+    if (cosH < -1 || cosH > 1) return null;
+    return (Math.acos(cosH) * DEG * 4);
+  };
+
+  const haSunset = angleForZenith(90.833);
+  const haAstro = angleForZenith(108.0); // -18° sous l'horizon
+
+  return {
+    sunsetStr:
+      haSunset !== null
+        ? formatLocalTimeFromMinutes(solarNoonUtcMin + haSunset, tzOffsetMin, locale)
+        : '—',
+    sunriseStr:
+      haSunset !== null
+        ? formatLocalTimeFromMinutes(solarNoonUtcMin - haSunset, tzOffsetMin, locale)
+        : '—',
+    astroDuskStr:
+      haAstro !== null
+        ? formatLocalTimeFromMinutes(solarNoonUtcMin + haAstro, tzOffsetMin, locale)
+        : '—',
+    astroDawnStr:
+      haAstro !== null
+        ? formatLocalTimeFromMinutes(solarNoonUtcMin - haAstro, tzOffsetMin, locale)
+        : '—',
+  };
+}
+
+function computeMoonInfo(date: Date): {
+  illuminationPct: number;
+  labelFr: string;
+  labelEn: string;
+} {
+  // Cycle lunaire synodique de référence (29.53058867 jours)
+  const synodicMonth = 29.53058867;
+  const knownNewMoonMs = Date.UTC(2024, 0, 11, 11, 57, 0);
+  const daysSince = (date.getTime() - knownNewMoonMs) / 86400000;
+  let phase = (daysSince % synodicMonth) / synodicMonth;
+  if (phase < 0) phase += 1;
+
+  const illuminationPct = Math.round(
+    ((1 - Math.cos(phase * 2 * Math.PI)) / 2) * 100
+  );
+
+  let labelFr = 'Croissant';
+  let labelEn = 'Crescent';
+  if (phase < 0.04 || phase >= 0.96) {
+    labelFr = 'Nouvelle Lune (Ciel idéal)';
+    labelEn = 'New Moon (Darkest skies)';
+  } else if (phase < 0.22) {
+    labelFr = 'Premier Croissant';
+    labelEn = 'Waxing Crescent';
+  } else if (phase < 0.28) {
+    labelFr = 'Premier Quartier';
+    labelEn = 'First Quarter';
+  } else if (phase < 0.47) {
+    labelFr = 'Gibbeuse Croissante';
+    labelEn = 'Waxing Gibbous';
+  } else if (phase < 0.53) {
+    labelFr = 'Pleine Lune (Privilégier SHO / Dual-Band)';
+    labelEn = 'Full Moon (Favor SHO / Dual-Band)';
+  } else if (phase < 0.72) {
+    labelFr = 'Gibbeuse Décroissante';
+    labelEn = 'Waning Gibbous';
+  } else if (phase < 0.78) {
+    labelFr = 'Dernier Quartier';
+    labelEn = 'Third Quarter';
+  } else {
+    labelFr = 'Dernier Croissant';
+    labelEn = 'Waning Crescent';
+  }
+
+  return { illuminationPct, labelFr, labelEn };
+}
+
+const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
+  {
+    nameFr: 'Nébuleuse d’Orion',
+    nameEn: 'Orion Nebula',
+    catalog: 'M42 / NGC 1976',
+    typeFr: 'Nébuleuse en émission & réflexion',
+    typeEn: 'Emission & reflection nebula',
+    bestMonths: [10, 11, 12, 1, 2, 3],
+    filterTipFr: 'Grand champ ou focale courte/moyenne ; poses courtes pour protéger le cœur.',
+    filterTipEn: 'Widefield to medium focal length; short subs protect the bright core.',
+  },
+  {
+    nameFr: 'Les Pléiades',
+    nameEn: 'Pleiades Cluster',
+    catalog: 'M45',
+    typeFr: 'Amas ouvert & nébulosité bleue',
+    typeEn: 'Open cluster & reflection nebulosity',
+    bestMonths: [9, 10, 11, 12, 1, 2],
+    filterTipFr: 'Bande large (UV/IR Cut) sous ciel sombre pour les nébulosités de réflexion.',
+    filterTipEn: 'Broadband (UV/IR Cut) under dark skies for reflection wisps.',
+  },
+  {
+    nameFr: 'Galaxie d’Andromède',
+    nameEn: 'Andromeda Galaxy',
+    catalog: 'M31',
+    typeFr: 'Galaxie spirale',
+    typeEn: 'Spiral galaxy',
+    bestMonths: [8, 9, 10, 11, 12, 1],
+    filterTipFr: 'Focale 250–600 mm ; étirement GHS progressif pour les bandes de poussière.',
+    filterTipEn: '250–600mm focal length; gentle GHS stretch brings out dust lanes.',
+  },
+  {
+    nameFr: 'Nébuleuse de la Rosette',
+    nameEn: 'Rosette Nebula',
+    catalog: 'NGC 2237',
+    typeFr: 'Nébuleuse en émission (Hα / OIII)',
+    typeEn: 'Emission nebula (Hα / OIII)',
+    bestMonths: [11, 12, 1, 2, 3],
+    filterTipFr: 'Excellente cible Dual-Band ou SHO même avec présence lunaire.',
+    filterTipEn: 'Great Dual-Band or SHO target even when the Moon is up.',
+  },
+  {
+    nameFr: 'Nébuleuse de la Tête de Cheval & Flamme',
+    nameEn: 'Horsehead & Flame Nebulae',
+    catalog: 'IC 434 / NGC 2024',
+    typeFr: 'Nébuleuse sombre & émission',
+    typeEn: 'Dark & emission nebula',
+    bestMonths: [11, 12, 1, 2],
+    filterTipFr: 'Dual-Band ou bande large avec bon signal sur Alnitak maîtrisé.',
+    filterTipEn: 'Dual-band or broadband with Alnitak glare well controlled.',
+  },
+  {
+    nameFr: 'Nébuleuse du Cœur & de l’Âme',
+    nameEn: 'Heart & Soul Nebulae',
+    catalog: 'IC 1805 / IC 1848',
+    typeFr: 'Nébuleuses en émission',
+    typeEn: 'Emission nebulae',
+    bestMonths: [9, 10, 11, 12, 1],
+    filterTipFr: 'Idéal en Dual-Band ou SHO sur plusieurs heures d’intégration.',
+    filterTipEn: 'Ideal for Dual-Band or SHO multi-hour sessions.',
+  },
+  {
+    nameFr: 'Galaxie du Lion / Triplet du Lion',
+    nameEn: 'Leo Triplet',
+    catalog: 'M65 / M66 / NGC 3628',
+    typeFr: 'Groupe de galaxies',
+    typeEn: 'Galaxy group',
+    bestMonths: [2, 3, 4, 5],
+    filterTipFr: 'Focale moyenne à longue (500–1200 mm) et ciel bien dégagé.',
+    filterTipEn: 'Medium to long focal length (500–1200mm) under clear skies.',
+  },
+  {
+    nameFr: 'Nébuleuse Amérique du Nord',
+    nameEn: 'North America Nebula',
+    catalog: 'NGC 7000',
+    typeFr: 'Nébuleuse en émission',
+    typeEn: 'Emission nebula',
+    bestMonths: [6, 7, 8, 9, 10],
+    filterTipFr: 'Superbe au grand champ ou en Dual-Band / SHO.',
+    filterTipEn: 'Great at wide focal lengths or in Dual-Band / SHO.',
+  },
+];
 
 const GLOSSARY_TERMS: GlossaryItem[] = [
   {
@@ -239,6 +495,14 @@ export default function App() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [popupBlockedMsg, setPopupBlockedMsg] = useState<string | null>(null);
 
+  // État GPS & Météo Astro (par défaut : Témiscouata-sur-le-Lac)
+  const [gpsLatInput, setGpsLatInput] = useState<string>('47.6800');
+  const [gpsLonInput, setGpsLonInput] = useState<string>('-68.8800');
+  const [gpsPlaceInput, setGpsPlaceInput] = useState<string>('Témiscouata-sur-le-Lac');
+  const [weatherData, setWeatherData] = useState<AstroWeatherData | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState<boolean>(false);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
+
   // Simulateur Module 1 (Echantillonnage)
   const [calcFocal, setCalcFocal] = useState<number>(500);
   const [calcPixel, setCalcPixel] = useState<number>(3.76);
@@ -274,6 +538,200 @@ export default function App() {
       staticNode.remove();
     }
   }, []);
+
+  const fetchAstroWeather = useCallback(
+    async (latVal: number, lonVal: number, labelPlace: string) => {
+      const safeLat = clampNumber(latVal, -90, 90, 47.68);
+      const safeLon = clampNumber(lonVal, -180, 180, -68.88);
+      setWeatherLoading(true);
+      setWeatherError(null);
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${safeLat.toFixed(
+          4
+        )}&longitude=${safeLon.toFixed(
+          4
+        )}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,relative_humidity_2m,dew_point_2m,wind_speed_10m&timezone=auto&forecast_days=2`;
+
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error('Weather API error');
+        }
+        const json = await res.json();
+        const hourly = json?.hourly;
+        const times: string[] = Array.isArray(hourly?.time) ? hourly.time : [];
+
+        const now = new Date();
+        const nowHourPrefix = now.toISOString().slice(0, 13);
+        let startIdx = times.findIndex((tStr) => tStr.slice(0, 13) >= nowHourPrefix);
+        if (startIdx < 0) startIdx = 0;
+
+        const nextHours: AstroHourForecast[] = [];
+        for (let i = startIdx; i < Math.min(times.length, startIdx + 12); i++) {
+          const timePart = times[i].slice(11, 16);
+          nextHours.push({
+            time: timePart,
+            cloudCover: Math.round(Number(hourly.cloud_cover?.[i] ?? 0)),
+            cloudLow: Math.round(Number(hourly.cloud_cover_low?.[i] ?? 0)),
+            cloudMid: Math.round(Number(hourly.cloud_cover_mid?.[i] ?? 0)),
+            cloudHigh: Math.round(Number(hourly.cloud_cover_high?.[i] ?? 0)),
+            tempC: Number(Number(hourly.temperature_2m?.[i] ?? 0).toFixed(1)),
+            humidity: Math.round(Number(hourly.relative_humidity_2m?.[i] ?? 0)),
+            dewPointC: Number(Number(hourly.dew_point_2m?.[i] ?? 0).toFixed(1)),
+            windKmh: Math.round(Number(hourly.wind_speed_10m?.[i] ?? 0)),
+          });
+        }
+
+        const first = nextHours[0] ?? {
+          time: '--:--',
+          cloudCover: 0,
+          cloudLow: 0,
+          cloudMid: 0,
+          cloudHigh: 0,
+          tempC: 0,
+          humidity: 50,
+          dewPointC: -5,
+          windKmh: 0,
+        };
+
+        const clarityScore = Math.max(0, Math.min(100, 100 - first.cloudCover));
+        let clarityFr = 'Ciel dégagé';
+        let clarityEn = 'Clear sky';
+        if (first.cloudCover > 70) {
+          clarityFr = 'Ciel couvert';
+          clarityEn = 'Overcast';
+        } else if (first.cloudCover > 30) {
+          clarityFr = 'Éclaircies / passages nuageux';
+          clarityEn = 'Partly cloudy';
+        }
+
+        const dewSpread = first.tempC - first.dewPointC;
+        const dewAlertFr =
+          dewSpread <= 2.5
+            ? `Risque de buée élevé (écart T° / rosée : ${dewSpread.toFixed(1)} °C) — ruban chauffant recommandé.`
+            : `Risque de buée modéré à faible (écart T° / rosée : ${dewSpread.toFixed(1)} °C).`;
+        const dewAlertEn =
+          dewSpread <= 2.5
+            ? `High dew risk (temp/dew spread: ${dewSpread.toFixed(1)} °C) — dew heater advised.`
+            : `Low to moderate dew risk (temp/dew spread: ${dewSpread.toFixed(1)} °C).`;
+
+        const locale: 'fr-FR' | 'en-US' = lang === 'fr' ? 'fr-FR' : 'en-US';
+        const sunEvents = computeSunEvents(safeLat, safeLon, now, locale);
+        const moonInfo = computeMoonInfo(now);
+
+        setWeatherData({
+          placeName: labelPlace.trim() || `${safeLat.toFixed(2)}, ${safeLon.toFixed(2)}`,
+          lat: safeLat,
+          lon: safeLon,
+          sunsetStr: sunEvents.sunsetStr,
+          astroDuskStr: sunEvents.astroDuskStr,
+          astroDawnStr: sunEvents.astroDawnStr,
+          sunriseStr: sunEvents.sunriseStr,
+          moonIlluminationPct: moonInfo.illuminationPct,
+          moonPhaseLabelFr: moonInfo.labelFr,
+          moonPhaseLabelEn: moonInfo.labelEn,
+          currentClarityScore: clarityScore,
+          currentClarityLabelFr: clarityFr,
+          currentClarityLabelEn: clarityEn,
+          dewAlertFr,
+          dewAlertEn,
+          hours: nextHours,
+        });
+      } catch {
+        setWeatherError(
+          lang === 'fr'
+            ? 'Impossible de récupérer les prévisions météo pour ces coordonnées.'
+            : 'Unable to fetch weather forecast for these coordinates.'
+        );
+      } finally {
+        setWeatherLoading(false);
+      }
+    },
+    [lang]
+  );
+
+  useEffect(() => {
+    fetchAstroWeather(47.68, -68.88, 'Témiscouata-sur-le-Lac');
+  }, [fetchAstroWeather]);
+
+  const handleLocateDeviceGps = () => {
+    setWeatherError(null);
+    if (!navigator.geolocation) {
+      setWeatherError(
+        lang === 'fr'
+          ? 'La géolocalisation GPS n’est pas disponible sur ce navigateur.'
+          : 'Geolocation is not supported by this browser.'
+      );
+      return;
+    }
+    setWeatherLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const latStr = pos.coords.latitude.toFixed(4);
+        const lonStr = pos.coords.longitude.toFixed(4);
+        const customLabel =
+          lang === 'fr' ? `Position GPS (${latStr}, ${lonStr})` : `GPS Location (${latStr}, ${lonStr})`;
+        setGpsLatInput(latStr);
+        setGpsLonInput(lonStr);
+        setGpsPlaceInput(customLabel);
+        fetchAstroWeather(pos.coords.latitude, pos.coords.longitude, customLabel);
+      },
+      () => {
+        setWeatherLoading(false);
+        setWeatherError(
+          lang === 'fr'
+            ? 'Accès GPS refusé ou indisponible. Vous pouvez saisir vos coordonnées manuellement.'
+            : 'GPS permission denied or unavailable. Enter coordinates manually.'
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const handleSearchPlaceByName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = gpsPlaceInput.trim();
+    if (!query) {
+      const latNum = parseFloat(gpsLatInput);
+      const lonNum = parseFloat(gpsLonInput);
+      fetchAstroWeather(latNum, lonNum, `${latNum.toFixed(2)}, ${lonNum.toFixed(2)}`);
+      return;
+    }
+
+    setWeatherLoading(true);
+    setWeatherError(null);
+    try {
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+        query
+      )}&count=1&language=${lang}&format=json`;
+      const res = await fetch(geoUrl);
+      if (!res.ok) throw new Error('Geocoding failed');
+      const data = await res.json();
+      const firstResult = Array.isArray(data?.results) ? data.results[0] : null;
+      if (firstResult && typeof firstResult.latitude === 'number' && typeof firstResult.longitude === 'number') {
+        const latStr = Number(firstResult.latitude).toFixed(4);
+        const lonStr = Number(firstResult.longitude).toFixed(4);
+        const resolvedName = firstResult.admin1
+          ? `${firstResult.name} (${firstResult.admin1})`
+          : firstResult.name;
+        setGpsLatInput(latStr);
+        setGpsLonInput(lonStr);
+        setGpsPlaceInput(resolvedName);
+        await fetchAstroWeather(firstResult.latitude, firstResult.longitude, resolvedName);
+      } else {
+        const latNum = parseFloat(gpsLatInput);
+        const lonNum = parseFloat(gpsLonInput);
+        await fetchAstroWeather(latNum, lonNum, query);
+      }
+    } catch {
+      setWeatherLoading(false);
+      setWeatherError(
+        lang === 'fr'
+          ? 'Recherche de lieu indisponible. Vérifiez les coordonnées GPS.'
+          : 'Location lookup unavailable. Check GPS coordinates.'
+      );
+    }
+  };
 
   const handleToggleLang = (nextLang: 'fr' | 'en') => {
     setLang(nextLang);
@@ -688,6 +1146,22 @@ export default function App() {
       nextSlide: 'Chapitre suivant ▶',
       proTipLabel: "💡 L'astuce de notre équipe :",
       quickAccessTitle: '⚡ Accès direct à vos formations déverrouillées :',
+      weatherSectionTitle: '🛰️ Météo Astro, Nuit Astronomique & Cibles Visibles (GPS)',
+      weatherSectionSub:
+        'Entrez un lieu ou utilisez votre position GPS pour consulter la fenêtre de nuit noire (-18°), l’ennuagement par couche, le risque de buée et les astres de saison.',
+      weatherUseGpsBtn: '📍 Ma position GPS',
+      weatherPlaceLabel: 'Lieu ou ville :',
+      weatherLatLabel: 'Latitude :',
+      weatherLonLabel: 'Longitude :',
+      weatherUpdateBtn: 'Actualiser le ciel',
+      weatherSunsetLabel: 'Coucher du Soleil',
+      weatherAstroDuskLabel: 'Nuit astro (-18°)',
+      weatherAstroDawnLabel: 'Aube astro (-18°)',
+      weatherSunriseLabel: 'Lever du Soleil',
+      weatherMoonLabel: 'Lune',
+      weatherClarityLabel: 'Clarté actuelle',
+      weatherHourlyTitle: 'Prévisions horaires (Nuages total / bas / hauts, T°, buée & vent)',
+      weatherTargetsTitle: 'Astres du ciel profond conseillés ce mois-ci',
       calcTitle: "🧮 Simulateur Optique : Calculateur d'Échantillonnage & Seeing",
       calcFocalLabel: 'Focale effective du télescope (mm) :',
       calcPixelLabel: 'Taille des pixels de la caméra (µm) :',
@@ -877,6 +1351,22 @@ export default function App() {
       nextSlide: 'Next Chapter ▶',
       proTipLabel: '💡 Team Pro Tip:',
       quickAccessTitle: '⚡ Direct access to your unlocked courses:',
+      weatherSectionTitle: '🛰️ Astro Weather, Astronomical Night & Visible Targets (GPS)',
+      weatherSectionSub:
+        'Enter a location or use your GPS coordinates to check astronomical night (-18°), cloud layers, dew risk, and seasonal deep-sky targets.',
+      weatherUseGpsBtn: '📍 My GPS Location',
+      weatherPlaceLabel: 'Place or city:',
+      weatherLatLabel: 'Latitude:',
+      weatherLonLabel: 'Longitude:',
+      weatherUpdateBtn: 'Update sky data',
+      weatherSunsetLabel: 'Sunset',
+      weatherAstroDuskLabel: 'Astro Dusk (-18°)',
+      weatherAstroDawnLabel: 'Astro Dawn (-18°)',
+      weatherSunriseLabel: 'Sunrise',
+      weatherMoonLabel: 'Moon',
+      weatherClarityLabel: 'Current clarity',
+      weatherHourlyTitle: 'Hourly forecast (Total / low / high clouds, Temp, dew & wind)',
+      weatherTargetsTitle: 'Recommended deep-sky targets this month',
       calcTitle: '🧮 Optical Simulator: Pixel Scale & Seeing Calculator',
       calcFocalLabel: 'Effective Telescope Focal Length (mm):',
       calcPixelLabel: 'Camera Pixel Size (µm):',
@@ -948,6 +1438,10 @@ export default function App() {
   };
 
   const currentT = t[lang];
+  const currentMonth = new Date().getMonth() + 1;
+  const recommendedTargets = SEASONAL_ASTRO_TARGETS.filter((item) =>
+    item.bestMonths.includes(currentMonth)
+  );
 
   const paymentLinks = {
     module1: {
@@ -3353,7 +3847,6 @@ export default function App() {
     ? 'sepia hue-rotate-[-50deg] saturate-200 brightness-50'
     : '';
 
-  // WCAG 1.4.11 : bordures >= 3:1 sur fonds sombres (#000000 / #030712 / #0f172a)
   const controlBorderClass = nightVision
     ? 'border-2 border-rose-200 focus:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
     : 'border-2 border-slate-200 focus:border-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
@@ -4222,6 +4715,244 @@ export default function App() {
                 </span>
               </div>
             </div>
+
+            {/* MODULE MÉTÉO ASTRO, GPS, NUIT ASTRONOMIQUE & ASTRES VISIBLES */}
+            <section
+              id="meteo-astro-gps"
+              aria-labelledby="astro-weather-heading"
+              className={`p-6 md:p-8 rounded-3xl border-2 space-y-6 shadow-2xl ${
+                nightVision
+                  ? 'bg-rose-950/30 border-rose-200'
+                  : 'bg-slate-900/95 border-cyan-300'
+              }`}
+            >
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-400 pb-4">
+                <div className="space-y-1">
+                  <h2 id="astro-weather-heading" className="text-xl md:text-2xl font-black text-white">
+                    {currentT.weatherSectionTitle}
+                  </h2>
+                  <p className="text-xs md:text-sm text-slate-200 max-w-2xl">
+                    {currentT.weatherSectionSub}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLocateDeviceGps}
+                  disabled={weatherLoading}
+                  className={`px-4 py-2.5 rounded-xl text-xs font-black transition shrink-0 ${buttonBoundaryClass} ${
+                    nightVision
+                      ? 'bg-rose-700 hover:bg-rose-600 text-white'
+                      : 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
+                  }`}
+                >
+                  {currentT.weatherUseGpsBtn}
+                </button>
+              </div>
+
+              <form onSubmit={handleSearchPlaceByName} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label htmlFor="gps-place-input" className="block text-xs font-bold mb-1">
+                    {currentT.weatherPlaceLabel}
+                  </label>
+                  <input
+                    id="gps-place-input"
+                    type="text"
+                    value={gpsPlaceInput}
+                    onChange={(e) => setGpsPlaceInput(e.target.value)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl bg-black text-white text-xs font-semibold ${controlBorderClass}`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="gps-lat-input" className="block text-xs font-bold mb-1">
+                    {currentT.weatherLatLabel}
+                  </label>
+                  <input
+                    id="gps-lat-input"
+                    type="number"
+                    step="0.0001"
+                    min="-90"
+                    max="90"
+                    value={gpsLatInput}
+                    onWheel={(e) => e.currentTarget.blur()}
+                    onChange={(e) => setGpsLatInput(e.target.value)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl bg-black text-white font-mono text-xs ${controlBorderClass}`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="gps-lon-input" className="block text-xs font-bold mb-1">
+                    {currentT.weatherLonLabel}
+                  </label>
+                  <input
+                    id="gps-lon-input"
+                    type="number"
+                    step="0.0001"
+                    min="-180"
+                    max="180"
+                    value={gpsLonInput}
+                    onWheel={(e) => e.currentTarget.blur()}
+                    onChange={(e) => setGpsLonInput(e.target.value)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl bg-black text-white font-mono text-xs ${controlBorderClass}`}
+                  />
+                </div>
+                <div>
+                  <button
+                    type="submit"
+                    disabled={weatherLoading}
+                    className={`w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition ${buttonBoundaryClass}`}
+                  >
+                    {weatherLoading
+                      ? lang === 'fr'
+                        ? 'Chargement...'
+                        : 'Loading...'
+                      : currentT.weatherUpdateBtn}
+                  </button>
+                </div>
+              </form>
+
+              {weatherError && (
+                <p role="alert" className="text-xs text-rose-300 font-bold">
+                  ⚠️ {weatherError}
+                </p>
+              )}
+
+              {weatherData && (
+                <div className="space-y-6">
+                  {/* INDICATEURS CLÉS : NUIT ASTRONOMIQUE (-18°), LUNE & CLARTÉ */}
+                  <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+                    <div className="p-3.5 rounded-2xl bg-black/75 border border-slate-300 space-y-1">
+                      <div className="text-[11px] text-slate-300 font-semibold">
+                        {currentT.weatherSunsetLabel}
+                      </div>
+                      <div className="text-base font-mono font-black text-amber-300">
+                        {weatherData.sunsetStr}
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-black/75 border border-cyan-300 space-y-1">
+                      <div className="text-[11px] text-cyan-200 font-bold">
+                        {currentT.weatherAstroDuskLabel}
+                      </div>
+                      <div className="text-base font-mono font-black text-cyan-300">
+                        {weatherData.astroDuskStr}
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-black/75 border border-cyan-300 space-y-1">
+                      <div className="text-[11px] text-cyan-200 font-bold">
+                        {currentT.weatherAstroDawnLabel}
+                      </div>
+                      <div className="text-base font-mono font-black text-cyan-300">
+                        {weatherData.astroDawnStr}
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-black/75 border border-slate-300 space-y-1">
+                      <div className="text-[11px] text-slate-300 font-semibold">
+                        {currentT.weatherSunriseLabel}
+                      </div>
+                      <div className="text-base font-mono font-black text-amber-300">
+                        {weatherData.sunriseStr}
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-black/75 border border-indigo-300 space-y-1">
+                      <div className="text-[11px] text-indigo-200 font-bold">
+                        {currentT.weatherMoonLabel}
+                      </div>
+                      <div className="text-sm font-black text-white">
+                        {weatherData.moonIlluminationPct}%
+                      </div>
+                      <div className="text-[10px] text-slate-200 leading-tight">
+                        {lang === 'fr'
+                          ? weatherData.moonPhaseLabelFr
+                          : weatherData.moonPhaseLabelEn}
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-black/75 border border-emerald-300 space-y-1">
+                      <div className="text-[11px] text-emerald-200 font-bold">
+                        {currentT.weatherClarityLabel}
+                      </div>
+                      <div className="text-sm font-black text-emerald-300">
+                        {weatherData.currentClarityScore}%
+                      </div>
+                      <div className="text-[10px] text-slate-200 leading-tight">
+                        {lang === 'fr'
+                          ? weatherData.currentClarityLabelFr
+                          : weatherData.currentClarityLabelEn}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ALERTE BUÉE & ROSÉE */}
+                  <div className="p-4 rounded-2xl bg-black/75 border border-slate-300 text-xs text-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span className="font-bold text-cyan-300">
+                      📍 {weatherData.placeName} ({weatherData.lat.toFixed(2)}°,{' '}
+                      {weatherData.lon.toFixed(2)}°)
+                    </span>
+                    <span>
+                      💧 {lang === 'fr' ? weatherData.dewAlertFr : weatherData.dewAlertEn}
+                    </span>
+                  </div>
+
+                  {/* PRÉVISIONS HORAIRES SUR 12 HEURES */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-black text-white">
+                      {currentT.weatherHourlyTitle}
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                      {weatherData.hours.slice(0, 6).map((hr, idx) => (
+                        <div
+                          key={idx}
+                          className="p-3 rounded-2xl bg-black/80 border border-slate-300 space-y-1 text-xs"
+                        >
+                          <div className="font-mono font-black text-cyan-300">
+                            {hr.time}
+                          </div>
+                          <div className="font-bold text-white">
+                            ☁️ {hr.cloudCover}%{' '}
+                            <span className="text-[10px] font-normal text-slate-300">
+                              (B:{hr.cloudLow}% / H:{hr.cloudHigh}%)
+                            </span>
+                          </div>
+                          <div className="text-slate-200">
+                            🌡️ {hr.tempC}°C • 💧 {hr.humidity}%
+                          </div>
+                          <div className="text-[11px] text-slate-300">
+                            💨 {hr.windKmh} km/h
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* ASTRES VISIBLES DE SAISON */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-black text-amber-300">
+                      {currentT.weatherTargetsTitle}
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {recommendedTargets.map((target, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 rounded-2xl bg-black/75 border border-slate-300 space-y-1 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-black text-white">
+                              ✨ {lang === 'fr' ? target.nameFr : target.nameEn}
+                            </span>
+                            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-400 text-cyan-200">
+                              {target.catalog}
+                            </span>
+                          </div>
+                          <div className="text-indigo-200 font-semibold">
+                            {lang === 'fr' ? target.typeFr : target.typeEn}
+                          </div>
+                          <p className="text-slate-200 leading-relaxed">
+                            {lang === 'fr' ? target.filterTipFr : target.filterTipEn}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
 
             {/* COMPARATIF MODULE À LA CARTE VS PACK INTÉGRAL */}
             <div
