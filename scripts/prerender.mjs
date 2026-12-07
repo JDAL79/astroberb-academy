@@ -11,7 +11,7 @@ if (!fs.existsSync(distIndexPath)) {
 const prerenderedContent = `
 <div id="astroberb-static-content">
   <header>
-    <h1>Astroberb Academy</h1>
+    <p><strong>Astroberb Academy</strong></p>
     <p>Le Collectif d'Astronomes Amateurs — Astronomie générale et Astrophotographie</p>
   </header>
   <main>
