@@ -396,7 +396,7 @@ export default function App() {
 
   const AstroberbLogo = ({ className = 'w-10 h-10' }: { className?: string }) => (
     <div
-      className={`relative rounded-2xl overflow-hidden shadow-xl border border-cyan-400/60 bg-black transition-transform duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center ${className}`}
+      className={`relative rounded-2xl overflow-hidden shadow-xl border-2 border-cyan-200 bg-black transition-transform duration-300 group-hover:scale-105 shrink-0 flex items-center justify-center ${className}`}
     >
       <img
         src={LOGO_URL}
@@ -3353,9 +3353,14 @@ export default function App() {
     ? 'sepia hue-rotate-[-50deg] saturate-200 brightness-50'
     : '';
 
+  // WCAG 1.4.11 : bordures >= 3:1 sur fonds sombres (#000000 / #030712 / #0f172a)
   const controlBorderClass = nightVision
-    ? 'border-rose-400/80 focus:border-rose-300'
-    : 'border-slate-500 focus:border-cyan-400';
+    ? 'border-2 border-rose-200 focus:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
+    : 'border-2 border-slate-200 focus:border-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
+
+  const buttonBoundaryClass = nightVision
+    ? 'border-2 border-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
+    : 'border-2 border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
 
   return (
     <div
@@ -3368,7 +3373,7 @@ export default function App() {
       {/* WCAG 2.4.1 : Lien d'évitement (Skip link) sans display:none */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-cyan-400 focus:text-slate-950 focus:font-black focus:text-xs focus:shadow-2xl"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-cyan-400 focus:text-slate-950 focus:font-black focus:text-xs focus:shadow-2xl border-2 border-white"
       >
         {currentT.skipToMain}
       </a>
@@ -3378,15 +3383,15 @@ export default function App() {
         <header
           className={`border-b sticky top-0 z-50 backdrop-blur-md ${
             nightVision
-              ? 'border-rose-700/80 bg-[#120101]/95 text-rose-100'
-              : 'border-slate-700 bg-[#030712]/95'
+              ? 'border-rose-300 bg-[#120101]/95 text-rose-100'
+              : 'border-slate-400 bg-[#030712]/95'
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 py-3.5 md:h-20 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                className="flex items-center space-x-3 cursor-pointer group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-2xl p-1"
+                className="flex items-center space-x-3 cursor-pointer group text-left rounded-2xl px-2 py-1 border border-transparent hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                 onClick={() => setActiveTab('home')}
               >
                 <AstroberbLogo className="w-10 h-10" />
@@ -3410,10 +3415,10 @@ export default function App() {
                       ? `${lang.toUpperCase()} — Switch to English`
                       : `${lang.toUpperCase()} — Passer en français`
                   }
-                  className={`px-2 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${buttonBoundaryClass} ${
                     nightVision
-                      ? 'bg-rose-950 border-rose-500 text-rose-200'
-                      : 'bg-slate-900 border-slate-500 text-slate-100'
+                      ? 'bg-rose-950 text-rose-100'
+                      : 'bg-slate-900 text-slate-100'
                   }`}
                 >
                   <span aria-hidden="true">🌐</span> {lang.toUpperCase()}
@@ -3422,22 +3427,23 @@ export default function App() {
                   type="button"
                   onClick={() => setNightVision(!nightVision)}
                   aria-pressed={nightVision}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  aria-label={lang === 'fr' ? 'Mode Nuit Rouge' : 'Red Night Mode'}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${buttonBoundaryClass} ${
                     nightVision
-                      ? 'bg-rose-900 border-rose-400 text-white'
-                      : 'bg-slate-900 border-slate-500 text-rose-300'
+                      ? 'bg-rose-900 text-white'
+                      : 'bg-slate-900 text-rose-200'
                   }`}
-                  title="Mode Nuit Rouge"
+                  title={lang === 'fr' ? 'Mode Nuit Rouge' : 'Red Night Mode'}
                 >
                   <span aria-hidden="true">🔴</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('pack')}
-                  className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-lg text-white animate-pulse border ${
+                  className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-lg text-white border-2 ${
                     nightVision
-                      ? 'bg-rose-800 border-rose-400'
-                      : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700 border-amber-300/60'
+                      ? 'bg-rose-800 border-rose-200'
+                      : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700 border-amber-200'
                   }`}
                 >
                   {currentT.packBtnShort}
@@ -3447,7 +3453,7 @@ export default function App() {
 
             <nav
               aria-label={lang === 'fr' ? 'Navigation principale' : 'Primary navigation'}
-              className="flex items-center justify-center space-x-6 text-sm border-t border-slate-700 pt-2.5 md:border-t-0 md:pt-0 font-medium"
+              className="flex items-center justify-center space-x-6 text-sm border-t border-slate-400 pt-2.5 md:border-t-0 md:pt-0 font-medium"
             >
               <a
                 href="#catalogue"
@@ -3458,9 +3464,9 @@ export default function App() {
                 className={
                   activeTab === 'home'
                     ? `${
-                        nightVision ? 'text-rose-300' : 'text-cyan-300'
+                        nightVision ? 'text-rose-200' : 'text-cyan-300'
                       } font-bold border-b-2 border-current pb-1 md:pb-0 md:border-b-0 transition`
-                    : 'hover:opacity-80 transition'
+                    : 'hover:opacity-90 transition underline-offset-4 hover:underline'
                 }
               >
                 <span aria-hidden="true">✨</span> {currentT.catalog}
@@ -3474,9 +3480,9 @@ export default function App() {
                 className={
                   activeTab === 'glossary'
                     ? `${
-                        nightVision ? 'text-rose-300' : 'text-cyan-300'
+                        nightVision ? 'text-rose-200' : 'text-cyan-300'
                       } font-bold border-b-2 border-current pb-1 md:pb-0 md:border-b-0 transition`
-                    : 'hover:opacity-80 transition'
+                    : 'hover:opacity-90 transition underline-offset-4 hover:underline'
                 }
               >
                 <span aria-hidden="true">📖</span> {currentT.glossaryNav}
@@ -3491,9 +3497,9 @@ export default function App() {
                 className={
                   activeTab === 'vip'
                     ? `${
-                        nightVision ? 'text-rose-300' : 'text-cyan-300'
+                        nightVision ? 'text-rose-200' : 'text-cyan-300'
                       } font-bold border-b-2 border-current pb-1 md:pb-0 md:border-b-0 transition`
-                    : 'hover:opacity-80 transition'
+                    : 'hover:opacity-90 transition underline-offset-4 hover:underline'
                 }
               >
                 <span aria-hidden="true">🔑</span> {currentT.vipSection}
@@ -3504,10 +3510,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setFieldMode(true)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${buttonBoundaryClass} ${
                   nightVision
-                    ? 'border-rose-400 bg-rose-950/80 text-rose-100 hover:bg-rose-900'
-                    : 'border-cyan-400/80 bg-cyan-950/60 text-cyan-200 hover:bg-cyan-900/70'
+                    ? 'bg-rose-950 text-rose-100 hover:bg-rose-900'
+                    : 'bg-cyan-950 text-cyan-100 hover:bg-cyan-900'
                 }`}
                 title="Mode plein écran épuré pour le terrain"
               >
@@ -3517,10 +3523,10 @@ export default function App() {
                 type="button"
                 onClick={() => setNightVision(!nightVision)}
                 aria-pressed={nightVision}
-                className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${buttonBoundaryClass} ${
                   nightVision
-                    ? 'bg-rose-900 border-rose-400 text-white'
-                    : 'bg-slate-900 border-slate-500 text-rose-300 hover:border-rose-400'
+                    ? 'bg-rose-900 text-white'
+                    : 'bg-slate-900 text-rose-200 hover:bg-slate-800'
                 }`}
                 title="Préserver la vision nocturne"
               >
@@ -3534,10 +3540,10 @@ export default function App() {
                     ? `${lang.toUpperCase()} — Switch to English`
                     : `${lang.toUpperCase()} — Passer en français`
                 }
-                className={`px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition ${buttonBoundaryClass} ${
                   nightVision
-                    ? 'bg-rose-950 border-rose-500 text-rose-200'
-                    : 'bg-slate-900 border-slate-500 hover:border-cyan-400'
+                    ? 'bg-rose-950 text-rose-100'
+                    : 'bg-slate-900 text-slate-100 hover:bg-slate-800'
                 }`}
               >
                 <span aria-hidden="true">🌐</span> {lang.toUpperCase()}
@@ -3548,10 +3554,10 @@ export default function App() {
                   e.preventDefault();
                   setActiveTab('pack');
                 }}
-                className={`px-3.5 py-2 rounded-xl font-bold text-xs shadow-lg hover:opacity-95 transition text-white animate-pulse border ${
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs shadow-lg hover:opacity-95 transition text-white border-2 ${
                   nightVision
-                    ? 'bg-rose-800 border-rose-400'
-                    : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700 border-amber-300/60'
+                    ? 'bg-rose-800 border-rose-200'
+                    : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700 border-amber-200'
                 }`}
               >
                 {currentT.packBtnShort}
@@ -3564,8 +3570,8 @@ export default function App() {
             <div
               className={`border-t py-2.5 px-4 ${
                 nightVision
-                  ? 'bg-rose-950/90 border-rose-700 text-rose-100'
-                  : 'bg-gradient-to-r from-emerald-950/95 via-slate-950 to-emerald-950/95 border-emerald-500/60 text-emerald-200'
+                  ? 'bg-rose-950/90 border-rose-300 text-rose-100'
+                  : 'bg-gradient-to-r from-emerald-950/95 via-slate-950 to-emerald-950/95 border-emerald-300 text-emerald-100'
               }`}
             >
               <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2.5">
@@ -3582,14 +3588,14 @@ export default function App() {
                       key={m.id}
                       type="button"
                       onClick={() => openModuleDetail(m.id, false)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5 ${
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5 border-2 ${
                         isSelected
                           ? nightVision
-                            ? 'bg-rose-600 text-white ring-2 ring-white scale-105'
-                            : 'bg-cyan-400 text-slate-950 ring-2 ring-white scale-105'
+                            ? 'bg-rose-600 text-white border-white scale-105'
+                            : 'bg-cyan-400 text-slate-950 border-white scale-105'
                           : isDone
-                          ? 'bg-emerald-600 text-white border border-emerald-300'
-                          : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-500'
+                          ? 'bg-emerald-700 text-white border-emerald-200'
+                          : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-200'
                       }`}
                     >
                       <span aria-hidden="true">{isDone ? '✓' : '🚀'}</span>{' '}
@@ -3597,17 +3603,17 @@ export default function App() {
                     </button>
                   );
                 })}
-                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-black/60 border border-slate-500 ml-1">
+                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-black/70 border border-slate-200 ml-1">
                   {completedModules.length}/7 ({progressPercentage}%)
                 </span>
                 {completedModules.length > 0 && (
                   <button
                     type="button"
                     onClick={generateCertificate}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-black shadow transition flex items-center gap-1 border ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-black shadow transition flex items-center gap-1 border-2 ${
                       nightVision
-                        ? 'bg-rose-700 hover:bg-rose-600 text-white border-rose-400'
-                        : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-200'
+                        ? 'bg-rose-700 hover:bg-rose-600 text-white border-rose-200'
+                        : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-100'
                     }`}
                   >
                     <span aria-hidden="true">🏆</span> {lang === 'fr' ? 'Certificat' : 'Certificate'}
@@ -3624,8 +3630,8 @@ export default function App() {
         <div
           className={`p-4 border-b flex items-center justify-between sticky top-0 z-50 shadow-2xl ${
             nightVision
-              ? 'bg-rose-950 border-rose-700 text-white'
-              : 'bg-slate-950 border-cyan-500/60 text-cyan-200'
+              ? 'bg-rose-950 border-rose-300 text-white'
+              : 'bg-slate-950 border-cyan-200 text-cyan-200'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -3636,7 +3642,7 @@ export default function App() {
                   ? 'Astroberb — Mode Nomade Terrain'
                   : 'Astroberb Field Mode'}
               </p>
-              <p className="text-[10px] text-slate-300">
+              <p className="text-[10px] text-slate-200">
                 {lang === 'fr'
                   ? 'Interface épurée pour vos nuits sous les étoiles'
                   : 'Streamlined interface for observation nights'}
@@ -3648,10 +3654,10 @@ export default function App() {
               type="button"
               onClick={() => setNightVision(!nightVision)}
               aria-pressed={nightVision}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${buttonBoundaryClass} ${
                 nightVision
-                  ? 'bg-rose-900 border-rose-400 text-white'
-                  : 'bg-slate-900 border-slate-500 text-rose-300'
+                  ? 'bg-rose-900 text-white'
+                  : 'bg-slate-900 text-rose-200'
               }`}
             >
               <span aria-hidden="true">🔴</span> {nightVision ? 'Mode Nuit ON' : 'Mode Nuit'}
@@ -3659,10 +3665,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => setFieldMode(false)}
-              className={`px-4 py-1.5 rounded-xl font-black text-xs transition shadow border ${
+              className={`px-4 py-1.5 rounded-xl font-black text-xs transition shadow border-2 ${
                 nightVision
-                  ? 'bg-rose-700 hover:bg-rose-600 text-white border-rose-400'
-                  : 'bg-cyan-400 hover:bg-cyan-300 text-slate-950 border-cyan-200'
+                  ? 'bg-rose-700 hover:bg-rose-600 text-white border-rose-200'
+                  : 'bg-cyan-400 hover:bg-cyan-300 text-slate-950 border-white'
               }`}
             >
               {currentT.exitFieldMode}
@@ -3673,12 +3679,12 @@ export default function App() {
 
       {popupBlockedMsg && (
         <div className="max-w-4xl mx-auto mt-4 px-4 w-full" role="alert">
-          <div className="p-4 rounded-2xl bg-amber-950/90 border border-amber-400 text-amber-100 text-xs md:text-sm flex items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-amber-950 border-2 border-amber-200 text-amber-100 text-xs md:text-sm flex items-center justify-between gap-4">
             <span>⚠️ {popupBlockedMsg}</span>
             <button
               type="button"
               onClick={() => setPopupBlockedMsg(null)}
-              className="font-bold underline shrink-0"
+              className="font-bold underline shrink-0 px-2 py-1 rounded border border-amber-200"
             >
               {currentT.closeBtn}
             </button>
@@ -3699,8 +3705,8 @@ export default function App() {
               <span
                 className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border ${
                   nightVision
-                    ? 'bg-rose-900/50 text-rose-200 border-rose-500'
-                    : 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
+                    ? 'bg-rose-900/50 text-rose-200 border-rose-300'
+                    : 'bg-cyan-500/20 text-cyan-200 border-cyan-200'
                 }`}
               >
                 <span aria-hidden="true">📚</span> Dictionnaire Technique
@@ -3712,7 +3718,7 @@ export default function App() {
               </h1>
               <p
                 className={`text-sm md:text-base max-w-xl mx-auto ${
-                  nightVision ? 'text-rose-200' : 'text-slate-300'
+                  nightVision ? 'text-rose-200' : 'text-slate-200'
                 }`}
               >
                 {lang === 'fr'
@@ -3733,7 +3739,7 @@ export default function App() {
                       ? 'Rechercher un terme (ex: Backfocus, Tilt...)'
                       : 'Search a term (e.g. Backfocus, Tilt...)'
                   }
-                  className={`w-full px-4 py-3 rounded-2xl bg-black border text-white text-sm focus:outline-none ${controlBorderClass}`}
+                  className={`w-full px-4 py-3 rounded-2xl bg-black text-white text-sm ${controlBorderClass}`}
                 />
               </div>
             </div>
@@ -3744,8 +3750,8 @@ export default function App() {
                   key={idx}
                   className={`p-5 rounded-3xl border space-y-2 backdrop-blur-md ${
                     nightVision
-                      ? 'bg-rose-950/30 border-rose-700'
-                      : 'bg-slate-900/85 border-slate-700'
+                      ? 'bg-rose-950/30 border-rose-300'
+                      : 'bg-slate-900/90 border-slate-400'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -3764,10 +3770,10 @@ export default function App() {
                           !isModuleUnlocked(item.moduleRef)
                         )
                       }
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-lg text-white border transition ${
+                      className={`text-[11px] font-bold px-2.5 py-1 rounded-lg text-white border-2 transition ${
                         nightVision
-                          ? 'bg-rose-800 hover:bg-rose-700 border-rose-400'
-                          : 'bg-indigo-600 hover:bg-indigo-500 border-indigo-400'
+                          ? 'bg-rose-800 hover:bg-rose-700 border-rose-200'
+                          : 'bg-indigo-600 hover:bg-indigo-500 border-indigo-200'
                       }`}
                     >
                       Module {item.moduleRef} ➔
@@ -3775,7 +3781,7 @@ export default function App() {
                   </div>
                   <p
                     className={`text-xs md:text-sm leading-relaxed ${
-                      nightVision ? 'text-rose-100' : 'text-slate-300'
+                      nightVision ? 'text-rose-100' : 'text-slate-200'
                     }`}
                   >
                     {lang === 'fr' ? item.defFr : item.defEn}
@@ -3783,7 +3789,7 @@ export default function App() {
                 </div>
               ))}
               {filteredGlossary.length === 0 && (
-                <div className="col-span-full text-center py-12 text-slate-300 text-sm">
+                <div className="col-span-full text-center py-12 text-slate-200 text-sm">
                   {lang === 'fr'
                     ? 'Aucun terme trouvé pour cette recherche.'
                     : 'No term found for this query.'}
@@ -3799,15 +3805,15 @@ export default function App() {
             <div
               className={`text-center py-14 px-4 md:px-12 rounded-3xl border space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-sm ${
                 nightVision
-                  ? 'bg-rose-950/30 border-rose-700'
-                  : 'bg-gradient-to-b from-indigo-950/50 via-slate-900/40 to-slate-950/20 border-indigo-500/50'
+                  ? 'bg-rose-950/30 border-rose-300'
+                  : 'bg-gradient-to-b from-indigo-950/50 via-slate-900/40 to-slate-950/20 border-indigo-300'
               }`}
             >
               <div
                 className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border ${
                   nightVision
-                    ? 'bg-rose-900/50 text-rose-200 border-rose-500'
-                    : 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
+                    ? 'bg-rose-900/50 text-rose-200 border-rose-300'
+                    : 'bg-cyan-500/20 text-cyan-200 border-cyan-200'
                 }`}
               >
                 {currentT.heroBadge}
@@ -3838,8 +3844,8 @@ export default function App() {
                   <div
                     className={`p-5 rounded-2xl border space-y-1.5 ${
                       nightVision
-                        ? 'bg-rose-950/50 border-rose-600'
-                        : 'bg-slate-950/85 border-cyan-500/50'
+                        ? 'bg-rose-950/50 border-rose-300'
+                        : 'bg-slate-950/90 border-cyan-300'
                     }`}
                   >
                     <h3 className="font-extrabold text-sm text-cyan-300">
@@ -3852,8 +3858,8 @@ export default function App() {
                   <div
                     className={`p-5 rounded-2xl border space-y-1.5 ${
                       nightVision
-                        ? 'bg-rose-950/50 border-rose-600'
-                        : 'bg-slate-950/85 border-indigo-400/50'
+                        ? 'bg-rose-950/50 border-rose-300'
+                        : 'bg-slate-950/90 border-indigo-300'
                     }`}
                   >
                     <h3 className="font-extrabold text-sm text-indigo-300">
@@ -3866,8 +3872,8 @@ export default function App() {
                   <div
                     className={`p-5 rounded-2xl border space-y-1.5 ${
                       nightVision
-                        ? 'bg-rose-950/50 border-rose-600'
-                        : 'bg-slate-950/85 border-emerald-400/50'
+                        ? 'bg-rose-950/50 border-rose-300'
+                        : 'bg-slate-950/90 border-emerald-300'
                     }`}
                   >
                     <h3 className="font-extrabold text-sm text-emerald-300">
@@ -3889,7 +3895,7 @@ export default function App() {
                           : 'Astroberb Free Sample'
                       )
                     }
-                    className={`px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border text-xs font-bold text-cyan-200 transition ${controlBorderClass}`}
+                    className={`px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-cyan-200 transition ${buttonBoundaryClass}`}
                   >
                     {currentT.freeSampleBtn}
                   </button>
@@ -3909,8 +3915,8 @@ export default function App() {
                   <div
                     className={`p-6 rounded-3xl border space-y-3 ${
                       nightVision
-                        ? 'bg-rose-950/40 border-rose-600'
-                        : 'bg-slate-950/75 border-cyan-500/50'
+                        ? 'bg-rose-950/40 border-rose-300'
+                        : 'bg-slate-950/85 border-cyan-300'
                     }`}
                   >
                     <div aria-hidden="true" className="text-3xl">🎯</div>
@@ -3932,8 +3938,8 @@ export default function App() {
                   <div
                     className={`p-6 rounded-3xl border space-y-3 ${
                       nightVision
-                        ? 'bg-rose-950/40 border-rose-600'
-                        : 'bg-slate-950/75 border-indigo-400/50'
+                        ? 'bg-rose-950/40 border-rose-300'
+                        : 'bg-slate-950/85 border-indigo-300'
                     }`}
                   >
                     <div aria-hidden="true" className="text-3xl">🌌</div>
@@ -3955,8 +3961,8 @@ export default function App() {
                   <div
                     className={`p-6 rounded-3xl border space-y-3 ${
                       nightVision
-                        ? 'bg-rose-950/40 border-rose-600'
-                        : 'bg-slate-950/75 border-emerald-400/50'
+                        ? 'bg-rose-950/40 border-rose-300'
+                        : 'bg-slate-950/85 border-emerald-300'
                     }`}
                   >
                     <div aria-hidden="true" className="text-3xl">🎨</div>
@@ -3982,11 +3988,11 @@ export default function App() {
               <div
                 className={`max-w-4xl mx-auto mt-8 p-4 md:p-6 rounded-3xl border shadow-2xl text-left space-y-4 ${
                   nightVision
-                    ? 'bg-black/70 border-rose-600'
-                    : 'bg-slate-950/90 border-cyan-500/50'
+                    ? 'bg-black/80 border-rose-300'
+                    : 'bg-slate-950/90 border-cyan-300'
                 }`}
               >
-                <div className="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div className="flex items-center justify-between border-b border-slate-400 pb-3">
                   <div>
                     <span
                       className={`text-[11px] font-black uppercase tracking-widest ${
@@ -3999,12 +4005,12 @@ export default function App() {
                       {currentT.videoSectionTitle}
                     </h2>
                   </div>
-                  <span className="text-xs font-mono px-3 py-1 rounded-xl bg-slate-900 border border-slate-500 text-slate-200">
+                  <span className="text-xs font-mono px-3 py-1 rounded-xl bg-slate-900 border border-slate-200 text-slate-100">
                     ✨ Logo Trailer
                   </span>
                 </div>
 
-                <div className="relative rounded-2xl overflow-hidden bg-black border border-slate-600 aspect-video shadow-2xl">
+                <div className="relative rounded-2xl overflow-hidden bg-black border-2 border-slate-200 aspect-video shadow-2xl">
                   <video
                     src={PROMO_LOGO_VIDEO_URL}
                     poster="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1200&q=80"
@@ -4031,11 +4037,11 @@ export default function App() {
               <div
                 className={`max-w-4xl mx-auto p-4 md:p-6 rounded-3xl border shadow-2xl text-left space-y-5 ${
                   nightVision
-                    ? 'bg-black/70 border-rose-600'
-                    : 'bg-slate-950/90 border-cyan-500/50'
+                    ? 'bg-black/80 border-rose-300'
+                    : 'bg-slate-950/90 border-cyan-300'
                 }`}
               >
-                <div className="relative rounded-2xl overflow-hidden bg-black border border-slate-600 aspect-video shadow-2xl">
+                <div className="relative rounded-2xl overflow-hidden bg-black border-2 border-slate-200 aspect-video shadow-2xl">
                   <video
                     src={WELCOME_VIDEO_URL}
                     poster="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1200&q=80"
@@ -4055,8 +4061,8 @@ export default function App() {
                   <div
                     className={`p-3.5 rounded-2xl border ${
                       nightVision
-                        ? 'bg-rose-950/50 border-rose-600'
-                        : 'bg-slate-900/90 border-slate-600'
+                        ? 'bg-rose-950/50 border-rose-300'
+                        : 'bg-slate-900/90 border-slate-300'
                     }`}
                   >
                     <div
@@ -4074,8 +4080,8 @@ export default function App() {
                   <div
                     className={`p-3.5 rounded-2xl border ${
                       nightVision
-                        ? 'bg-rose-950/50 border-rose-600'
-                        : 'bg-slate-900/90 border-slate-600'
+                        ? 'bg-rose-950/50 border-rose-300'
+                        : 'bg-slate-900/90 border-slate-300'
                     }`}
                   >
                     <div
@@ -4093,8 +4099,8 @@ export default function App() {
                   <div
                     className={`p-3.5 rounded-2xl border ${
                       nightVision
-                        ? 'bg-rose-950/50 border-rose-600'
-                        : 'bg-slate-900/90 border-slate-600'
+                        ? 'bg-rose-950/50 border-rose-300'
+                        : 'bg-slate-900/90 border-slate-300'
                     }`}
                   >
                     <div
@@ -4115,11 +4121,11 @@ export default function App() {
               <div
                 className={`max-w-4xl mx-auto p-6 md:p-8 rounded-3xl border shadow-xl text-left flex flex-col md:flex-row items-center gap-6 backdrop-blur-md ${
                   nightVision
-                    ? 'bg-rose-950/40 border-rose-600'
-                    : 'bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border-cyan-500/60'
+                    ? 'bg-rose-950/40 border-rose-300'
+                    : 'bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border-cyan-300'
                 }`}
               >
-                <div className="w-24 h-24 shrink-0 rounded-2xl bg-black border-2 border-cyan-400 flex items-center justify-center shadow-2xl relative overflow-hidden group">
+                <div className="w-24 h-24 shrink-0 rounded-2xl bg-black border-2 border-cyan-200 flex items-center justify-center shadow-2xl relative overflow-hidden group">
                   <div className="absolute inset-0 bg-cyan-500/10 animate-pulse" />
                   <span aria-hidden="true" className="text-5xl group-hover:scale-110 transition-transform duration-300">
                     🔭
@@ -4147,10 +4153,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleOpenLink(paymentLinks.packIntegral.stripe)}
-                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl animate-pulse border ${
+                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl border-2 ${
                     nightVision
-                      ? 'bg-rose-700 text-white hover:bg-rose-600 border-rose-400'
-                      : 'bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-700 text-white border-cyan-300/70'
+                      ? 'bg-rose-700 text-white hover:bg-rose-600 border-rose-200'
+                      : 'bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-700 text-white border-cyan-200'
                   }`}
                 >
                   <span aria-hidden="true">💳</span> {currentT.buyPackFull} ({currentT.buyStripe})
@@ -4158,10 +4164,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleOpenLink(paymentLinks.packIntegral.paypal)}
-                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl border ${
+                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl border-2 ${
                     nightVision
-                      ? 'bg-rose-800 text-white hover:bg-rose-700 border-rose-400'
-                      : 'bg-cyan-700 hover:bg-cyan-600 text-white border-cyan-300/70'
+                      ? 'bg-rose-800 text-white hover:bg-rose-700 border-rose-200'
+                      : 'bg-cyan-700 hover:bg-cyan-600 text-white border-cyan-200'
                   }`}
                 >
                   <span aria-hidden="true">🅿️</span> {currentT.buyPackFull} ({currentT.buyPayPal})
@@ -4170,17 +4176,17 @@ export default function App() {
 
               {/* RÉASSURANCE POST-PAIEMENT EN 3 POINTS */}
               <div className="max-w-3xl mx-auto pt-2 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
                   {currentT.reassuranceTitle}
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-200">
-                  <div className="px-3 py-2 rounded-xl bg-black/60 border border-slate-600">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-100">
+                  <div className="px-3 py-2 rounded-xl bg-black/70 border border-slate-300">
                     {currentT.reassurance1}
                   </div>
-                  <div className="px-3 py-2 rounded-xl bg-black/60 border border-slate-600">
+                  <div className="px-3 py-2 rounded-xl bg-black/70 border border-slate-300">
                     {currentT.reassurance2}
                   </div>
-                  <div className="px-3 py-2 rounded-xl bg-black/60 border border-slate-600">
+                  <div className="px-3 py-2 rounded-xl bg-black/70 border border-slate-300">
                     {currentT.reassurance3}
                   </div>
                 </div>
@@ -4192,7 +4198,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openModuleDetail(1, true)}
-                    className={`px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border text-xs font-bold text-cyan-200 transition ${controlBorderClass}`}
+                    className={`px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-cyan-200 transition ${buttonBoundaryClass}`}
                   >
                     {currentT.freePreviewBtn}
                   </button>
@@ -4209,7 +4215,7 @@ export default function App() {
                 </span>
                 <span
                   className={`text-xs ${
-                    nightVision ? 'text-rose-300' : 'text-slate-300'
+                    nightVision ? 'text-rose-200' : 'text-slate-200'
                   }`}
                 >
                   {currentT.taxNotice}
@@ -4221,8 +4227,8 @@ export default function App() {
             <div
               className={`p-6 md:p-8 rounded-3xl border space-y-6 ${
                 nightVision
-                  ? 'bg-rose-950/25 border-rose-700'
-                  : 'bg-slate-900/85 border-indigo-500/50'
+                  ? 'bg-rose-950/25 border-rose-300'
+                  : 'bg-slate-900/90 border-indigo-300'
               }`}
             >
               <div className="text-center space-y-1.5 max-w-2xl mx-auto">
@@ -4237,8 +4243,8 @@ export default function App() {
                 <div
                   className={`p-6 rounded-2xl border space-y-3 ${
                     nightVision
-                      ? 'bg-black/50 border-rose-600'
-                      : 'bg-slate-950/85 border-slate-600'
+                      ? 'bg-black/60 border-rose-300'
+                      : 'bg-slate-950/90 border-slate-300'
                   }`}
                 >
                   <h3 className="text-sm font-black text-cyan-300">
@@ -4249,10 +4255,10 @@ export default function App() {
                   </p>
                 </div>
                 <div
-                  className={`p-6 rounded-2xl border space-y-3 ${
+                  className={`p-6 rounded-2xl border-2 space-y-3 ${
                     nightVision
-                      ? 'bg-rose-950/50 border-rose-500'
-                      : 'bg-gradient-to-br from-amber-950/40 via-slate-950 to-indigo-950/40 border-amber-400'
+                      ? 'bg-rose-950/50 border-rose-200'
+                      : 'bg-gradient-to-br from-amber-950/40 via-slate-950 to-indigo-950/40 border-amber-200'
                   }`}
                 >
                   <h3 className="text-sm font-black text-amber-300">
@@ -4267,7 +4273,7 @@ export default function App() {
                       onClick={() =>
                         handleOpenLink(paymentLinks.packIntegral.stripe)
                       }
-                      className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition border border-amber-200"
+                      className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition border-2 border-amber-100"
                     >
                       <span aria-hidden="true">💳</span> {currentT.buyStripe}
                     </button>
@@ -4276,7 +4282,7 @@ export default function App() {
                       onClick={() =>
                         handleOpenLink(paymentLinks.packIntegral.paypal)
                       }
-                      className="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs transition border border-cyan-300/70"
+                      className="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs transition border-2 border-cyan-200"
                     >
                       <span aria-hidden="true">🅿️</span> {currentT.buyPayPal}
                     </button>
@@ -4290,8 +4296,8 @@ export default function App() {
               <div
                 className={`p-6 rounded-3xl border space-y-3 ${
                   nightVision
-                    ? 'bg-rose-950/25 border-rose-700'
-                    : 'bg-slate-900/85 border-slate-600'
+                    ? 'bg-rose-950/25 border-rose-300'
+                    : 'bg-slate-900/90 border-slate-300'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs md:text-sm font-bold">
@@ -4309,7 +4315,7 @@ export default function App() {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label={currentT.progressLabel}
-                  className="w-full h-3 rounded-full bg-black/70 overflow-hidden border border-slate-500"
+                  className="w-full h-3 rounded-full bg-black/80 overflow-hidden border-2 border-slate-200"
                 >
                   <div
                     className={`h-full transition-all duration-500 ${
@@ -4327,7 +4333,7 @@ export default function App() {
             <div id="modules" className="space-y-8">
               <div
                 className={`flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-4 ${
-                  nightVision ? 'border-rose-700' : 'border-slate-700'
+                  nightVision ? 'border-rose-300' : 'border-slate-400'
                 }`}
               >
                 <div>
@@ -4346,7 +4352,7 @@ export default function App() {
                 </div>
                 <p
                   className={`text-xs max-w-md ${
-                    nightVision ? 'text-rose-200' : 'text-slate-300'
+                    nightVision ? 'text-rose-200' : 'text-slate-200'
                   }`}
                 >
                   {lang === 'fr'
@@ -4359,11 +4365,11 @@ export default function App() {
               <div
                 className={`max-w-4xl mx-auto p-4 md:p-6 rounded-3xl border shadow-2xl text-left space-y-4 ${
                   nightVision
-                    ? 'bg-black/70 border-rose-600'
-                    : 'bg-slate-950/90 border-cyan-500/50'
+                    ? 'bg-black/80 border-rose-300'
+                    : 'bg-slate-950/90 border-cyan-300'
                 }`}
               >
-                <div className="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div className="flex items-center justify-between border-b border-slate-400 pb-3">
                   <div>
                     <span
                       className={`text-[11px] font-black uppercase tracking-widest ${
@@ -4376,12 +4382,12 @@ export default function App() {
                       {currentT.modulesVideoTitle}
                     </h3>
                   </div>
-                  <span className="text-xs font-mono px-3 py-1 rounded-xl bg-slate-900 border border-slate-500 text-slate-200">
+                  <span className="text-xs font-mono px-3 py-1 rounded-xl bg-slate-900 border border-slate-200 text-slate-100">
                     🔭 Modules Preview
                   </span>
                 </div>
 
-                <div className="relative rounded-2xl overflow-hidden bg-black border border-slate-600 aspect-video shadow-2xl">
+                <div className="relative rounded-2xl overflow-hidden bg-black border-2 border-slate-200 aspect-video shadow-2xl">
                   <video
                     src={PROMO_MODULES_VIDEO_URL}
                     poster="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80"
@@ -4416,10 +4422,10 @@ export default function App() {
                       onClick={() => {
                         if (unlocked) openModuleDetail(mod.id, false);
                       }}
-                      className={`group relative border rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-xl backdrop-blur-md hover:shadow-[0_0_30px_rgba(6,182,212,0.35)] hover:border-cyan-400 ${
+                      className={`group relative border-2 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-xl backdrop-blur-md hover:shadow-[0_0_30px_rgba(6,182,212,0.35)] hover:border-cyan-200 ${
                         nightVision
-                          ? 'bg-rose-950/25 border-rose-600'
-                          : 'bg-slate-900/85 border-slate-600'
+                          ? 'bg-rose-950/25 border-rose-300'
+                          : 'bg-slate-900/90 border-slate-300'
                       } ${
                         unlocked
                           ? 'cursor-pointer hover:-translate-y-1'
@@ -4438,28 +4444,28 @@ export default function App() {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
 
-                          <span className="absolute top-3 left-3 px-3 py-1 rounded-xl bg-amber-400 backdrop-blur-md text-[11px] font-black text-slate-950 border border-amber-200 shadow">
+                          <span className="absolute top-3 left-3 px-3 py-1 rounded-xl bg-amber-400 backdrop-blur-md text-[11px] font-black text-slate-950 border border-amber-100 shadow">
                             {lang === 'fr' ? mod.badgeFr : mod.badgeEn}
                           </span>
 
-                          <div className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-indigo-700 backdrop-blur-md shadow-lg flex items-center gap-2 text-white border border-indigo-400">
+                          <div className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-indigo-700 backdrop-blur-md shadow-lg flex items-center gap-2 text-white border border-indigo-200">
                             <span className="font-black text-sm text-cyan-200">
                               {mod.priceDisplay}
                             </span>
                           </div>
 
                           {isDone && (
-                            <span className="absolute top-3 right-3 px-3 py-1 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow-lg border border-emerald-400">
+                            <span className="absolute top-3 right-3 px-3 py-1 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow-lg border border-emerald-200">
                               ✓ {lang === 'fr' ? 'Terminé' : 'Completed'}
                             </span>
                           )}
                           {!isDone && unlocked && (
-                            <span className="absolute top-3 right-3 px-3 py-1 rounded-xl bg-cyan-700 text-white font-bold text-xs shadow-lg border border-cyan-300">
+                            <span className="absolute top-3 right-3 px-3 py-1 rounded-xl bg-cyan-700 text-white font-bold text-xs shadow-lg border border-cyan-200">
                               🔓 {lang === 'fr' ? 'Débloqué' : 'Unlocked'}
                             </span>
                           )}
                           {!unlocked && (
-                            <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/85 text-[11px] font-semibold text-slate-200 border border-slate-500">
+                            <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/90 text-[11px] font-semibold text-slate-100 border border-slate-200">
                               {currentT.lockedBadge}
                             </span>
                           )}
@@ -4471,7 +4477,7 @@ export default function App() {
                           </h3>
                           <p
                             className={`text-sm leading-relaxed ${
-                              nightVision ? 'text-rose-200' : 'text-slate-300'
+                              nightVision ? 'text-rose-200' : 'text-slate-200'
                             }`}
                           >
                             {lang === 'fr' ? mod.descFr : mod.descEn}
@@ -4493,10 +4499,10 @@ export default function App() {
                               e.stopPropagation();
                               openModuleDetail(mod.id, false);
                             }}
-                            className={`w-full py-3.5 rounded-xl font-black text-xs shadow-lg transition text-center uppercase tracking-wider flex items-center justify-center gap-2 border ${
+                            className={`w-full py-3.5 rounded-xl font-black text-xs shadow-lg transition text-center uppercase tracking-wider flex items-center justify-center gap-2 border-2 ${
                               nightVision
-                                ? 'bg-rose-700 text-white hover:bg-rose-600 border-rose-400'
-                                : 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-emerald-200'
+                                ? 'bg-rose-700 text-white hover:bg-rose-600 border-rose-200'
+                                : 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-white'
                             }`}
                           >
                             <span aria-hidden="true">▶️</span> {currentT.accessCourse}
@@ -4510,7 +4516,7 @@ export default function App() {
                                   e.stopPropagation();
                                   handleOpenLink(mod.links.stripe);
                                 }}
-                                className="py-3 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border border-indigo-400"
+                                className="py-3 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-indigo-200"
                               >
                                 <span aria-hidden="true">💳</span> {currentT.buyStripe}
                               </button>
@@ -4520,7 +4526,7 @@ export default function App() {
                                   e.stopPropagation();
                                   handleOpenLink(mod.links.paypal);
                                 }}
-                                className="py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border border-cyan-300/70"
+                                className="py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-cyan-200"
                               >
                                 <span aria-hidden="true">🅿️</span> {currentT.buyPayPal}
                               </button>
@@ -4532,7 +4538,7 @@ export default function App() {
                                   e.stopPropagation();
                                   openModuleDetail(1, true);
                                 }}
-                                className={`w-full py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border text-[11px] font-bold text-cyan-200 transition ${controlBorderClass}`}
+                                className={`w-full py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-[11px] font-bold text-cyan-200 transition ${buttonBoundaryClass}`}
                               >
                                 {currentT.freePreviewBtn}
                               </button>
@@ -4545,14 +4551,14 @@ export default function App() {
                 })}
 
                 {/* CARTE SPECIALE DU PACK INTEGRAL DANS LA GRILLE */}
-                <div className="group relative border-2 border-amber-400 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-2xl bg-gradient-to-b from-amber-950/40 via-slate-900 to-slate-950 hover:scale-105 hover:shadow-[0_0_35px_rgba(245,158,11,0.4)]">
+                <div className="group relative border-2 border-amber-200 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-2xl bg-gradient-to-b from-amber-950/40 via-slate-900 to-slate-950 hover:scale-105 hover:shadow-[0_0_35px_rgba(245,158,11,0.4)]">
                   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-400/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
                   <div>
                     <div className="h-52 overflow-hidden relative bg-slate-950 flex items-center justify-center p-6 text-center">
                       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/20 via-transparent to-transparent" />
                       <div className="relative space-y-2">
-                        <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-widest shadow border border-amber-200">
+                        <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-widest shadow border border-amber-100">
                           🔥 Offre Ultime 7-en-1
                         </span>
                         <div className="text-3xl font-black text-white pt-2 group-hover:text-amber-300 transition-colors">
@@ -4587,7 +4593,7 @@ export default function App() {
                         onClick={() =>
                           handleOpenLink(paymentLinks.packIntegral.stripe)
                         }
-                        className="py-3 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs font-black text-slate-950 shadow-md text-center transition flex items-center justify-center gap-1 animate-pulse border border-amber-200"
+                        className="py-3 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs font-black text-slate-950 shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-amber-100"
                       >
                         <span aria-hidden="true">💳</span> {currentT.buyStripe}
                       </button>
@@ -4596,7 +4602,7 @@ export default function App() {
                         onClick={() =>
                           handleOpenLink(paymentLinks.packIntegral.paypal)
                         }
-                        className="py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border border-cyan-300/70"
+                        className="py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-cyan-200"
                       >
                         <span aria-hidden="true">🅿️</span> {currentT.buyPayPal}
                       </button>
@@ -4615,8 +4621,8 @@ export default function App() {
                 <div
                   className={`p-6 rounded-3xl border space-y-3 ${
                     nightVision
-                      ? 'bg-rose-950/25 border-rose-700'
-                      : 'bg-slate-900/80 border-slate-600'
+                      ? 'bg-rose-950/25 border-rose-300'
+                      : 'bg-slate-900/90 border-slate-300'
                   }`}
                 >
                   <p
@@ -4633,8 +4639,8 @@ export default function App() {
                 <div
                   className={`p-6 rounded-3xl border space-y-3 ${
                     nightVision
-                      ? 'bg-rose-950/25 border-rose-700'
-                      : 'bg-slate-900/80 border-slate-600'
+                      ? 'bg-rose-950/25 border-rose-300'
+                      : 'bg-slate-900/90 border-slate-300'
                   }`}
                 >
                   <p
@@ -4665,17 +4671,17 @@ export default function App() {
                 return (
                   <div
                     key={idx}
-                    className={`border rounded-2xl overflow-hidden transition ${
+                    className={`border-2 rounded-2xl overflow-hidden transition ${
                       nightVision
-                        ? 'bg-rose-950/30 border-rose-600'
-                        : 'bg-slate-900/90 border-slate-600'
+                        ? 'bg-rose-950/30 border-rose-200'
+                        : 'bg-slate-900/90 border-slate-200'
                     }`}
                   >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full p-4 text-left font-bold text-sm md:text-base flex justify-between items-center"
+                      className="w-full p-4 text-left font-bold text-sm md:text-base flex justify-between items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                     >
                       <span>{faq.q}</span>
                       <span aria-hidden="true">{isOpen ? '−' : '+'}</span>
@@ -4684,8 +4690,8 @@ export default function App() {
                       <div
                         className={`p-4 pt-0 text-xs md:text-sm leading-relaxed border-t ${
                           nightVision
-                            ? 'border-rose-700 text-rose-100'
-                            : 'border-slate-700 text-slate-200'
+                            ? 'border-rose-300 text-rose-100'
+                            : 'border-slate-400 text-slate-200'
                         }`}
                       >
                         {faq.a}
@@ -4701,15 +4707,15 @@ export default function App() {
         {/* VUE DETAILLEE D'UN MODULE */}
         {activeTab === 'module-detail' && currentModule && activeSlide && (
           <div
-            className={`max-w-4xl mx-auto space-y-12 border rounded-3xl p-6 md:p-12 shadow-2xl backdrop-blur-md ${
+            className={`max-w-4xl mx-auto space-y-12 border-2 rounded-3xl p-6 md:p-12 shadow-2xl backdrop-blur-md ${
               nightVision
-                ? 'bg-rose-950/25 border-rose-700'
-                : 'bg-slate-900/95 border-slate-600'
+                ? 'bg-rose-950/25 border-rose-300'
+                : 'bg-slate-900/95 border-slate-300'
             }`}
           >
             {/* BANNIERE MODE APERÇU GRATUIT */}
             {isPreviewMode && !isModuleUnlocked(currentModule.id) && (
-              <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-950/85 via-indigo-950/85 to-slate-900 border border-amber-400 space-y-4">
+              <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-950/90 via-indigo-950/90 to-slate-900 border-2 border-amber-200 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span className="text-xs font-black uppercase tracking-widest text-amber-300">
                     {currentT.previewBannerTitle}
@@ -4726,21 +4732,21 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleOpenLink(currentModule.links.stripe)}
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow border border-indigo-400"
+                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow border-2 border-indigo-200"
                   >
                     <span aria-hidden="true">💳</span> {currentT.buyStripe} ({currentModule.priceDisplay} CAD)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpenLink(currentModule.links.paypal)}
-                    className="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold shadow border border-cyan-300/70"
+                    className="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold shadow border-2 border-cyan-200"
                   >
                     <span aria-hidden="true">🅿️</span> {currentT.buyPayPal} ({currentModule.priceDisplay} CAD)
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('pack')}
-                    className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow border border-amber-200"
+                    className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow border-2 border-amber-100"
                   >
                     {currentT.buyPackFull}
                   </button>
@@ -4750,16 +4756,16 @@ export default function App() {
 
             {/* BANNIERE DE CONFIRMATION D'ACHAT + COPIE CODE */}
             {justPurchasedModule && activeAccessCode && (
-              <div className="p-5 rounded-2xl bg-emerald-950/90 border border-emerald-400 text-emerald-100 text-sm flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+              <div className="p-5 rounded-2xl bg-emerald-950/90 border-2 border-emerald-200 text-emerald-100 text-sm flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
                 <div className="flex flex-wrap items-center gap-2">
                   <span>{currentT.paymentConfirmedModule}</span>
-                  <span className="font-mono font-black text-white bg-black/60 px-3 py-1 rounded-lg border border-emerald-300">
+                  <span className="font-mono font-black text-white bg-black/70 px-3 py-1 rounded-lg border border-emerald-200">
                     {activeAccessCode}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopyCode(activeAccessCode)}
-                    className="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold border border-emerald-400"
+                    className="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold border-2 border-emerald-200"
                   >
                     {copiedCode === activeAccessCode
                       ? currentT.copiedBtn
@@ -4769,7 +4775,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setJustPurchasedModule(false)}
-                  className="text-xs underline opacity-90 hover:opacity-100"
+                  className="text-xs underline opacity-90 hover:opacity-100 px-2 py-1 rounded border border-emerald-200"
                 >
                   {currentT.closeBtn}
                 </button>
@@ -4781,10 +4787,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('home')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${buttonBoundaryClass} ${
                   nightVision
-                    ? 'bg-rose-900 text-white border-rose-400'
-                    : 'bg-slate-800 text-cyan-300 hover:bg-slate-700 border-slate-500'
+                    ? 'bg-rose-900 text-white'
+                    : 'bg-slate-800 text-cyan-200 hover:bg-slate-700'
                 }`}
               >
                 {currentT.backToCatalog}
@@ -4795,7 +4801,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleCopyCode(activeAccessCode)}
-                      className="text-xs font-mono px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 border border-slate-500 transition"
+                      className={`text-xs font-mono px-3 py-1.5 rounded-xl bg-black/70 hover:bg-black/90 transition ${buttonBoundaryClass}`}
                     >
                       🔑 {activeAccessCode} (
                       {copiedCode === activeAccessCode
@@ -4807,10 +4813,10 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => toggleCompleteModule(currentModule.id)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition border ${
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition border-2 ${
                       completedModules.includes(currentModule.id)
-                        ? 'bg-emerald-700 text-white border-emerald-400'
-                        : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-500'
+                        ? 'bg-emerald-700 text-white border-emerald-200'
+                        : 'bg-slate-800 text-slate-100 hover:bg-slate-700 border-slate-200'
                     }`}
                   >
                     {completedModules.includes(currentModule.id)
@@ -4822,12 +4828,12 @@ export default function App() {
             </div>
 
             {/* TITRE & INTRODUCTION DU MODULE */}
-            <div className="space-y-3 border-b border-slate-700 pb-6">
+            <div className="space-y-3 border-b border-slate-400 pb-6">
               <span
                 className={`inline-block text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-lg border ${
                   nightVision
-                    ? 'bg-rose-900/60 text-rose-200 border-rose-500'
-                    : 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
+                    ? 'bg-rose-900/60 text-rose-200 border-rose-300'
+                    : 'bg-indigo-500/20 text-indigo-200 border-indigo-200'
                 }`}
               >
                 {currentT.interactiveModule}
@@ -4850,13 +4856,13 @@ export default function App() {
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   <span aria-hidden="true">🎬</span> {currentT.studioHeader}
                 </h2>
-                <span className="text-xs font-mono px-3 py-1 rounded-lg bg-black/60 border border-slate-500">
+                <span className="text-xs font-mono px-3 py-1 rounded-lg bg-black/70 border border-slate-200">
                   {lang === 'fr' ? 'Chapitre' : 'Chapter'} {safeSlideIndex + 1}{' '}
                   / {activeSlides.length}
                 </span>
               </div>
 
-              <div className="rounded-3xl bg-black/60 border border-slate-600 p-6 md:p-10 shadow-2xl space-y-6">
+              <div className="rounded-3xl bg-black/70 border-2 border-slate-300 p-6 md:p-10 shadow-2xl space-y-6">
                 <div className="space-y-1">
                   <h3 className="text-xl md:text-2xl font-black text-white">
                     {activeSlide.title}
@@ -4874,7 +4880,7 @@ export default function App() {
                   {activeSlide.bullets.map((b, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-3.5 bg-slate-900/90 border border-slate-600 p-4 rounded-2xl text-sm md:text-base leading-relaxed"
+                      className="flex items-start gap-3.5 bg-slate-900/90 border border-slate-300 p-4 rounded-2xl text-sm md:text-base leading-relaxed"
                     >
                       <span
                         aria-hidden="true"
@@ -4892,8 +4898,8 @@ export default function App() {
                 <div
                   className={`p-4 rounded-2xl border text-xs md:text-sm leading-relaxed ${
                     nightVision
-                      ? 'bg-rose-950/70 border-rose-500 text-rose-100'
-                      : 'bg-indigo-950/60 border-indigo-400 text-indigo-100'
+                      ? 'bg-rose-950/70 border-rose-300 text-rose-100'
+                      : 'bg-indigo-950/60 border-indigo-200 text-indigo-100'
                   }`}
                 >
                   <strong className="block mb-1 font-extrabold">
@@ -4909,7 +4915,7 @@ export default function App() {
                     onClick={() =>
                       setCurrentSlideIndex((prev) => Math.max(0, prev - 1))
                     }
-                    className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold transition border border-slate-500"
+                    className={`px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold transition ${buttonBoundaryClass}`}
                   >
                     {currentT.prevSlide}
                   </button>
@@ -4926,12 +4932,12 @@ export default function App() {
                           idx > 0
                         }
                         onClick={() => setCurrentSlideIndex(idx)}
-                        className={`w-3 h-3 rounded-full transition border ${
+                        className={`w-3.5 h-3.5 rounded-full transition border-2 ${
                           safeSlideIndex === idx
                             ? nightVision
                               ? 'bg-rose-400 border-white scale-125'
                               : 'bg-cyan-400 border-white scale-125'
-                            : 'bg-slate-700 border-slate-400'
+                            : 'bg-slate-700 border-slate-100'
                         }`}
                       />
                     ))}
@@ -4947,7 +4953,7 @@ export default function App() {
                         Math.min(activeSlides.length - 1, prev + 1)
                       )
                     }
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-bold text-white transition border border-indigo-400"
+                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-bold text-white transition border-2 border-indigo-200"
                   >
                     {isPreviewMode && !isModuleUnlocked(currentModule.id)
                       ? '🔒 Chapitre 2'
@@ -4959,7 +4965,7 @@ export default function App() {
 
             {/* SIMULATEURS */}
             {currentModule.calculatorType === 'sampling' && (
-              <div className="space-y-5 bg-black/50 border border-cyan-500/60 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcTitle}
                 </h2>
@@ -4976,7 +4982,7 @@ export default function App() {
                       value={calcFocal}
                       onWheel={(e) => e.currentTarget.blur()}
                       onChange={(e) => setCalcFocal(Number(e.target.value))}
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                   <div>
@@ -4992,11 +4998,11 @@ export default function App() {
                       value={calcPixel}
                       onWheel={(e) => e.currentTarget.blur()}
                       onChange={(e) => setCalcPixel(Number(e.target.value))}
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                 </div>
-                <div className="p-5 rounded-2xl bg-black/70 border border-cyan-400 text-center space-y-2">
+                <div className="p-5 rounded-2xl bg-black/80 border-2 border-cyan-200 text-center space-y-2">
                   <div className="text-sm font-bold">
                     {currentT.calcResult}
                     <span className="text-2xl font-black text-cyan-300 font-mono ml-2">
@@ -5011,7 +5017,7 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'torque' && (
-              <div className="space-y-5 bg-black/50 border border-cyan-500/60 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcTorqueTitle}
                 </h2>
@@ -5029,7 +5035,7 @@ export default function App() {
                       value={calcPayloadKg}
                       onWheel={(e) => e.currentTarget.blur()}
                       onChange={(e) => setCalcPayloadKg(Number(e.target.value))}
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                   <div>
@@ -5047,11 +5053,11 @@ export default function App() {
                       onChange={(e) =>
                         setCalcTubeRadiusCm(Number(e.target.value))
                       }
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                 </div>
-                <div className="p-5 rounded-2xl bg-black/70 border border-cyan-400 text-center space-y-2">
+                <div className="p-5 rounded-2xl bg-black/80 border-2 border-cyan-200 text-center space-y-2">
                   <div className="text-sm font-bold">
                     {currentT.calcTorqueResult}
                     <span className="text-2xl font-black text-cyan-300 font-mono ml-2">
@@ -5072,7 +5078,7 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'exposure' && (
-              <div className="space-y-5 bg-black/50 border border-cyan-500/60 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcExpTitle}
                 </h2>
@@ -5088,7 +5094,7 @@ export default function App() {
                       max="9"
                       value={safeBortle}
                       onChange={(e) => setCalcBortle(Number(e.target.value))}
-                      className="w-full accent-cyan-400 mt-3"
+                      className="w-full h-3 rounded-lg bg-slate-800 border-2 border-slate-200 accent-cyan-400 mt-3 cursor-pointer"
                     />
                   </div>
                   <div>
@@ -5103,7 +5109,7 @@ export default function App() {
                           e.target.value as 'broadband' | 'dualband' | 'sho'
                         )
                       }
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white text-xs font-bold focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white text-xs font-bold ${controlBorderClass}`}
                     >
                       <option value="broadband">{currentT.filterBroadband}</option>
                       <option value="dualband">{currentT.filterDualband}</option>
@@ -5111,7 +5117,7 @@ export default function App() {
                     </select>
                   </div>
                 </div>
-                <div className="p-5 rounded-2xl bg-black/70 border border-cyan-400 text-center space-y-2">
+                <div className="p-5 rounded-2xl bg-black/80 border-2 border-cyan-200 text-center space-y-2">
                   <div className="text-sm font-bold">
                     {currentT.calcExpResult}
                     <span className="text-2xl font-black text-cyan-300 font-mono ml-2">
@@ -5126,7 +5132,7 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'focus' && (
-              <div className="space-y-5 bg-black/50 border border-cyan-500/60 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcFocusTitle}
                 </h2>
@@ -5144,7 +5150,7 @@ export default function App() {
                       value={calcFokusFD}
                       onWheel={(e) => e.currentTarget.blur()}
                       onChange={(e) => setCalcFokusFD(Number(e.target.value))}
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                   <div>
@@ -5162,11 +5168,11 @@ export default function App() {
                       onChange={(e) =>
                         setCalcMicronStep(Number(e.target.value))
                       }
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                 </div>
-                <div className="p-5 rounded-2xl bg-black/70 border border-cyan-400 text-center space-y-2">
+                <div className="p-5 rounded-2xl bg-black/80 border-2 border-cyan-200 text-center space-y-2">
                   <div className="text-sm font-bold">
                     {currentT.calcFocusResult}
                     <span className="text-2xl font-black text-cyan-300 font-mono ml-2">
@@ -5184,18 +5190,18 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'compare' && (
-              <div className="space-y-4 bg-black/50 border border-cyan-500/60 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-4 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold">
                   {currentT.calcCompareTitle}
                 </h2>
-                <div className="relative h-64 md:h-80 rounded-2xl overflow-hidden border border-slate-500 select-none">
+                <div className="relative h-64 md:h-80 rounded-2xl overflow-hidden border-2 border-slate-200 select-none">
                   <img
                     src="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1000&q=80"
                     alt={lang === 'fr' ? 'Rendu final après traitement GraXpert, SPCC et GHS' : 'Final image after GraXpert, SPCC, and GHS processing'}
                     className={`w-full h-full object-cover saturate-150 contrast-125 ${mediaNightClass}`}
                   />
                   <div
-                    className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-cyan-400"
+                    className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-cyan-200"
                     style={{ width: `${compareSlider}%` }}
                   >
                     <img
@@ -5204,7 +5210,7 @@ export default function App() {
                       className={`w-full h-full object-cover brightness-[0.18] contrast-75 saturate-0 ${mediaNightClass}`}
                     />
                   </div>
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/85 border border-slate-500 text-[10px] font-bold text-slate-200">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/90 border border-slate-200 text-[10px] font-bold text-slate-100">
                     {lang === 'fr'
                       ? 'AVANT : Brute Linéaire'
                       : 'BEFORE: Linear Stack'}
@@ -5225,13 +5231,13 @@ export default function App() {
                   max="95"
                   value={compareSlider}
                   onChange={(e) => setCompareSlider(Number(e.target.value))}
-                  className="w-full accent-cyan-400 cursor-ew-resize"
+                  className="w-full h-3 rounded-lg bg-slate-800 border-2 border-slate-200 accent-cyan-400 cursor-ew-resize"
                 />
               </div>
             )}
 
             {currentModule.calculatorType === 'npf' && (
-              <div className="space-y-5 bg-black/50 border border-cyan-500/60 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold">{currentT.calcNpfTitle}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
@@ -5246,7 +5252,7 @@ export default function App() {
                       value={npfFocal}
                       onWheel={(e) => e.currentTarget.blur()}
                       onChange={(e) => setNpfFocal(Number(e.target.value))}
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                   <div>
@@ -5262,7 +5268,7 @@ export default function App() {
                       value={npfAperture}
                       onWheel={(e) => e.currentTarget.blur()}
                       onChange={(e) => setNpfAperture(Number(e.target.value))}
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                   <div>
@@ -5278,11 +5284,11 @@ export default function App() {
                       value={npfPixel}
                       onWheel={(e) => e.currentTarget.blur()}
                       onChange={(e) => setNpfPixel(Number(e.target.value))}
-                      className={`w-full px-4 py-3 rounded-2xl bg-black border text-white font-mono text-sm focus:outline-none ${controlBorderClass}`}
+                      className={`w-full px-4 py-3 rounded-2xl bg-black text-white font-mono text-sm ${controlBorderClass}`}
                     />
                   </div>
                 </div>
-                <div className="p-5 rounded-2xl bg-black/70 border border-cyan-400 text-center space-y-1">
+                <div className="p-5 rounded-2xl bg-black/80 border-2 border-cyan-200 text-center space-y-1">
                   <div className="text-sm font-bold">
                     {currentT.calcNpfResult}
                     <span className="text-2xl font-black text-cyan-300 font-mono ml-2">
@@ -5305,7 +5311,7 @@ export default function App() {
                       (sec, idx) => (
                         <div
                           key={idx}
-                          className="p-6 rounded-3xl bg-black/50 border border-slate-600 space-y-3"
+                          className="p-6 rounded-3xl bg-black/70 border border-slate-300 space-y-3"
                         >
                           <h3 className="font-black text-base md:text-lg text-white">
                             {sec.heading}
@@ -5321,8 +5327,8 @@ export default function App() {
                             <div
                               className={`p-3.5 rounded-xl font-mono text-xs md:text-sm font-bold border ${
                                 nightVision
-                                  ? 'bg-rose-950/70 border-rose-500 text-rose-200'
-                                  : 'bg-cyan-950/60 border-cyan-400/70 text-cyan-200'
+                                  ? 'bg-rose-950/70 border-rose-200 text-rose-200'
+                                  : 'bg-cyan-950/70 border-cyan-200 text-cyan-200'
                               }`}
                             >
                               ⚡ {sec.highlight}
@@ -5338,11 +5344,11 @@ export default function App() {
                   <h2 className="text-lg font-bold flex items-center gap-2">
                     <span aria-hidden="true">✅</span> {currentT.tutorialSteps}
                   </h2>
-                  <div className="p-6 rounded-3xl bg-black/50 border border-slate-600 space-y-3">
+                  <div className="p-6 rounded-3xl bg-black/70 border border-slate-300 space-y-3">
                     {currentModule.content[lang].steps.map((step, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-600 text-sm md:text-base"
+                        className="flex items-start gap-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-300 text-sm md:text-base"
                       >
                         <span aria-hidden="true" className="text-emerald-300 font-black">✔</span>
                         <span>{step}</span>
@@ -5351,21 +5357,21 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="space-y-5 bg-black/60 border border-indigo-400/60 p-6 md:p-8 rounded-3xl shadow-xl">
+                <div className="space-y-5 bg-black/70 border-2 border-indigo-200 p-6 md:p-8 rounded-3xl shadow-xl">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-lg font-bold flex items-center gap-2">
                       {currentT.quizTitle}
                     </h2>
                     <div className="flex items-center gap-2">
                       {quizScores[currentModule.id] && (
-                        <span className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-500 text-slate-200 text-xs font-mono">
+                        <span className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-200 text-slate-100 text-xs font-mono">
                           {currentT.quizBestScore}
                           {quizScores[currentModule.id].score}/
                           {quizScores[currentModule.id].total}
                         </span>
                       )}
                       {quizSubmitted && (
-                        <span className="px-3.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-xs font-black">
+                        <span className="px-3.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-200 text-emerald-200 text-xs font-black">
                           {currentT.quizScore} {correctQuizCount} /{' '}
                           {activeQuizList.length}
                         </span>
@@ -5377,7 +5383,7 @@ export default function App() {
                     {activeQuizList.map((q, qIdx) => (
                       <div
                         key={qIdx}
-                        className="p-5 rounded-2xl bg-slate-900/90 border border-slate-600 space-y-3"
+                        className="p-5 rounded-2xl bg-slate-900/90 border border-slate-300 space-y-3"
                       >
                         <p className="font-bold text-sm md:text-base">
                           {qIdx + 1}. {q.question}
@@ -5387,18 +5393,18 @@ export default function App() {
                             const isSelected = selectedAnswers[qIdx] === oIdx;
                             const isCorrect = q.correct === oIdx;
                             let btnStyle =
-                              'bg-black/60 border-slate-500 hover:border-cyan-400';
+                              'bg-black/70 border-2 border-slate-200 hover:border-cyan-300';
                             if (quizSubmitted) {
                               if (isCorrect) {
                                 btnStyle =
-                                  'bg-emerald-950/90 border-emerald-400 text-emerald-100 font-bold';
+                                  'bg-emerald-950/90 border-2 border-emerald-200 text-emerald-100 font-bold';
                               } else if (isSelected && !isCorrect) {
                                 btnStyle =
-                                  'bg-rose-950/90 border-rose-400 text-rose-100';
+                                  'bg-rose-950/90 border-2 border-rose-200 text-rose-100';
                               }
                             } else if (isSelected) {
                               btnStyle =
-                                'bg-indigo-700/60 border-cyan-300 text-white font-bold';
+                                'bg-indigo-700/70 border-2 border-cyan-200 text-white font-bold';
                             }
 
                             return (
@@ -5412,7 +5418,7 @@ export default function App() {
                                     [qIdx]: oIdx,
                                   }))
                                 }
-                                className={`w-full text-left p-3.5 rounded-xl border text-xs md:text-sm transition flex items-center justify-between ${btnStyle}`}
+                                className={`w-full text-left p-3.5 rounded-xl text-xs md:text-sm transition flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${btnStyle}`}
                               >
                                 <span>{opt}</span>
                                 {quizSubmitted && isCorrect && <span aria-hidden="true">✓</span>}
@@ -5422,7 +5428,7 @@ export default function App() {
                         </div>
 
                         {quizSubmitted && (
-                          <div className="p-3.5 rounded-2xl bg-black/70 border border-slate-600 text-xs leading-relaxed">
+                          <div className="p-3.5 rounded-2xl bg-black/80 border border-slate-300 text-xs leading-relaxed">
                             <strong
                               className={
                                 selectedAnswers[qIdx] === q.correct
@@ -5446,7 +5452,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={handleSubmitQuiz}
-                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs uppercase tracking-wider shadow-lg border border-cyan-300/70"
+                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs uppercase tracking-wider shadow-lg border-2 border-cyan-200"
                       >
                         {currentT.quizSubmit}
                       </button>
@@ -5457,7 +5463,7 @@ export default function App() {
                           setSelectedAnswers({});
                           setQuizSubmitted(false);
                         }}
-                        className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-500"
+                        className={`px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs ${buttonBoundaryClass}`}
                       >
                         {currentT.quizRetry}
                       </button>
@@ -5473,10 +5479,10 @@ export default function App() {
                     {currentModule.content[lang].downloads.map((doc) => (
                       <div
                         key={doc.id}
-                        className="p-6 rounded-3xl bg-black/60 border border-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-xl"
+                        className="p-6 rounded-3xl bg-black/70 border border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-xl"
                       >
                         <div className="space-y-1.5">
-                          <span className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-400/60 font-extrabold">
+                          <span className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-200 font-extrabold">
                             {currentT.pdfBadge}
                           </span>
                           <h3 className="font-bold text-sm md:text-base leading-snug pt-1">
@@ -5493,7 +5499,7 @@ export default function App() {
                                 : currentModule.titleEn
                             )
                           }
-                          className="shrink-0 py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs flex items-center justify-center gap-2 transition hover:opacity-95 shadow-lg border border-cyan-300/70"
+                          className="shrink-0 py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs flex items-center justify-center gap-2 transition hover:opacity-95 shadow-lg border-2 border-cyan-200"
                         >
                           <span aria-hidden="true">📥</span> {currentT.generatePdfBtn}
                         </button>
@@ -5507,11 +5513,11 @@ export default function App() {
         )}
 
         {activeTab === 'success' && (
-          <div className="max-w-2xl mx-auto bg-slate-900 border border-emerald-400 rounded-3xl p-8 md:p-12 text-center space-y-6 shadow-2xl">
-            <div aria-hidden="true" className="w-20 h-20 rounded-3xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center mx-auto text-4xl">
+          <div className="max-w-2xl mx-auto bg-slate-900 border-2 border-emerald-200 rounded-3xl p-8 md:p-12 text-center space-y-6 shadow-2xl">
+            <div aria-hidden="true" className="w-20 h-20 rounded-3xl bg-emerald-500/20 border-2 border-emerald-200 flex items-center justify-center mx-auto text-4xl">
               ✨
             </div>
-            <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/60 text-xs font-extrabold uppercase tracking-widest">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-200 text-xs font-extrabold uppercase tracking-widest">
               {currentT.successBadge}
             </span>
             <div className="space-y-2">
@@ -5524,7 +5530,7 @@ export default function App() {
             </div>
 
             {activeAccessCode && (
-              <div className="p-5 rounded-2xl bg-black/70 border border-cyan-400 space-y-3">
+              <div className="p-5 rounded-2xl bg-black/80 border-2 border-cyan-200 space-y-3">
                 <p className="text-xs text-slate-200 font-semibold">
                   {currentT.backupCodeNotice}
                 </p>
@@ -5535,7 +5541,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleCopyCode(activeAccessCode)}
-                    className="px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black"
+                    className="px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black border-2 border-white"
                   >
                     {copiedCode === activeAccessCode
                       ? currentT.copiedBtn
@@ -5555,12 +5561,12 @@ export default function App() {
                 value={studentName}
                 onChange={(e) => handleSaveStudentName(e.target.value)}
                 placeholder={currentT.certNamePlaceholder}
-                className={`w-full px-4 py-3 rounded-xl bg-black border text-white text-center text-sm focus:outline-none ${controlBorderClass}`}
+                className={`w-full px-4 py-3 rounded-xl bg-black text-white text-center text-sm ${controlBorderClass}`}
               />
               <button
                 type="button"
                 onClick={generateCertificate}
-                className="w-full px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg transition border border-amber-200"
+                className="w-full px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg transition border-2 border-amber-100"
               >
                 {currentT.certTitle}
               </button>
@@ -5570,7 +5576,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('home')}
-                className="text-xs font-bold text-cyan-300 hover:underline"
+                className="text-xs font-bold text-cyan-300 hover:underline px-3 py-1.5 rounded-xl border border-cyan-200"
               >
                 {currentT.viewUnlocked}
               </button>
@@ -5579,8 +5585,8 @@ export default function App() {
         )}
 
         {activeTab === 'pack' && (
-          <div id="pack-integral" className="max-w-xl mx-auto bg-slate-900 border border-amber-400 rounded-3xl p-8 md:p-10 text-center space-y-6 shadow-2xl">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/60 text-xs font-extrabold uppercase tracking-widest">
+          <div id="pack-integral" className="max-w-xl mx-auto bg-slate-900 border-2 border-amber-200 rounded-3xl p-8 md:p-10 text-center space-y-6 shadow-2xl">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-200 text-xs font-extrabold uppercase tracking-widest">
               ⚡ SUPER PROMO — 7 Modules + 6 Simulateurs + 21 PDF
             </span>
             <h1 className="text-3xl font-black text-white">
@@ -5600,24 +5606,24 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleOpenLink(paymentLinks.packIntegral.stripe)}
-                className="flex-1 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-extrabold text-white text-sm shadow-lg hover:opacity-95 transition animate-pulse border border-cyan-300/70"
+                className="flex-1 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-extrabold text-white text-sm shadow-lg hover:opacity-95 transition border-2 border-cyan-200"
               >
                 {currentT.payCardStripe}
               </button>
               <button
                 type="button"
                 onClick={() => handleOpenLink(paymentLinks.packIntegral.paypal)}
-                className="flex-1 py-4 rounded-2xl bg-cyan-700 hover:bg-cyan-600 font-extrabold text-white text-sm shadow-lg transition border border-cyan-300/70"
+                className="flex-1 py-4 rounded-2xl bg-cyan-700 hover:bg-cyan-600 font-extrabold text-white text-sm shadow-lg transition border-2 border-cyan-200"
               >
                 {currentT.payWithPaypal}
               </button>
             </div>
-            <p className="text-xs text-slate-300">{currentT.taxNotice}</p>
+            <p className="text-xs text-slate-200">{currentT.taxNotice}</p>
           </div>
         )}
 
         {activeTab === 'vip' && (
-          <div id="acces-membre" className="max-w-lg mx-auto bg-slate-900 border border-slate-600 rounded-3xl p-8 md:p-10 shadow-2xl space-y-6">
+          <div id="acces-membre" className="max-w-lg mx-auto bg-slate-900 border-2 border-slate-300 rounded-3xl p-8 md:p-10 shadow-2xl space-y-6">
             <h1 className="text-2xl font-bold text-center">
               <span aria-hidden="true">🔑</span> {currentT.vipSection}
             </h1>
@@ -5635,12 +5641,12 @@ export default function App() {
                 onChange={(e) => setVipCode(e.target.value)}
                 placeholder={currentT.vipPlaceholder}
                 disabled={isVerifyingCode}
-                className={`w-full px-5 py-3.5 rounded-2xl bg-slate-950 border text-white font-mono text-center uppercase tracking-widest focus:outline-none disabled:opacity-50 ${controlBorderClass}`}
+                className={`w-full px-5 py-3.5 rounded-2xl bg-slate-950 text-white font-mono text-center uppercase tracking-widest disabled:opacity-50 ${controlBorderClass}`}
               />
               <button
                 type="submit"
                 disabled={isVerifyingCode}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-bold text-white text-sm shadow-lg hover:opacity-95 transition disabled:opacity-50 border border-cyan-300/70"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-bold text-white text-sm shadow-lg hover:opacity-95 transition disabled:opacity-50 border-2 border-cyan-200"
               >
                 {isVerifyingCode ? currentT.verifyingBtn : currentT.unlockBtn}
               </button>
@@ -5653,7 +5659,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('home')}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold border border-emerald-400"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold border-2 border-emerald-200"
                 >
                   {currentT.viewUnlocked}
                 </button>
@@ -5671,7 +5677,7 @@ export default function App() {
             )}
 
             {unlockedModules.length > 0 && (
-              <div className="pt-6 border-t border-slate-700 space-y-3 text-center">
+              <div className="pt-6 border-t border-slate-400 space-y-3 text-center">
                 <h2 className="text-sm font-bold text-amber-300">
                   {currentT.certTitle}
                 </h2>
@@ -5684,12 +5690,12 @@ export default function App() {
                   value={studentName}
                   onChange={(e) => handleSaveStudentName(e.target.value)}
                   placeholder={currentT.certNamePlaceholder}
-                  className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border text-white text-center text-xs focus:outline-none ${controlBorderClass}`}
+                  className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 text-white text-center text-xs ${controlBorderClass}`}
                 />
                 <button
                   type="button"
                   onClick={generateCertificate}
-                  className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition border border-amber-200"
+                  className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition border-2 border-amber-100"
                 >
                   <span aria-hidden="true">🖨️</span> {currentT.certTitle}
                 </button>
@@ -5704,8 +5710,8 @@ export default function App() {
           id="politique-confidentialite"
           className={`border-t py-10 mt-20 text-xs ${
             nightVision
-              ? 'border-rose-700 bg-[#120101] text-rose-200'
-              : 'border-slate-700 bg-[#010308] text-slate-300'
+              ? 'border-rose-300 bg-[#120101] text-rose-200'
+              : 'border-slate-400 bg-[#010308] text-slate-200'
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -5716,24 +5722,24 @@ export default function App() {
                 — © {new Date().getFullYear()} {currentT.footerRights}
               </span>
             </div>
-            <div className="flex flex-wrap justify-center gap-6 font-medium">
+            <div className="flex flex-wrap justify-center gap-4 font-medium">
               <button
                 type="button"
                 onClick={() => setLegalModal('terms')}
-                className="hover:underline transition"
+                className={`px-3 py-1.5 rounded-xl hover:underline transition ${buttonBoundaryClass}`}
               >
                 {currentT.termsLink}
               </button>
               <button
                 type="button"
                 onClick={() => setLegalModal('privacy')}
-                className="hover:underline transition"
+                className={`px-3 py-1.5 rounded-xl hover:underline transition ${buttonBoundaryClass}`}
               >
                 {currentT.privacyLink}
               </button>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="hover:underline transition"
+                className="px-3 py-1.5 rounded-xl hover:underline transition"
               >
                 <span aria-hidden="true">✉️</span> {currentT.contactSupport} ({SUPPORT_EMAIL})
               </a>
@@ -5749,8 +5755,8 @@ export default function App() {
           aria-labelledby="legal-modal-title"
           className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
         >
-          <div className="bg-slate-900 border border-slate-500 rounded-3xl max-w-2xl w-full p-6 md:p-8 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-700 pb-3">
+          <div className="bg-slate-900 border-2 border-slate-200 rounded-3xl max-w-2xl w-full p-6 md:p-8 space-y-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-400 pb-3">
               <h2 id="legal-modal-title" className="text-lg font-bold text-white">
                 {legalModal === 'terms'
                   ? currentT.termsLink
@@ -5759,7 +5765,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="text-slate-300 hover:text-white text-xl font-bold px-2"
+                className={`text-slate-100 hover:text-white text-xs font-bold px-3 py-1.5 rounded-xl ${buttonBoundaryClass}`}
               >
                 {currentT.closeBtn}
               </button>
@@ -5811,7 +5817,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLegalModal(null)}
-                className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-500"
+                className={`px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold ${buttonBoundaryClass}`}
               >
                 {currentT.closeBtn}
               </button>
