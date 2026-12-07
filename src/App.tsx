@@ -109,7 +109,6 @@ const clampNumber = (raw: number, min: number, max: number, fallback: number): n
   return Math.max(min, Math.min(max, raw));
 };
 
-// Estimation du Seeing atmosphérique (en secondes d'arc) à partir du vent, des nuages et de l'humidité
 function estimateSeeingArcsec(
   windKmh: number,
   cloudHigh: number,
@@ -124,7 +123,6 @@ function estimateSeeingArcsec(
   return Number(clampNumber(raw, 1.1, 5.5, 2.4).toFixed(1));
 }
 
-// Calcul astronomique local des crépuscules/levers/couchers (altitude solaire -18° pour la nuit astronomique)
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
@@ -177,7 +175,7 @@ function computeSunEvents(lat: number, lon: number, date: Date, locale: 'fr-FR' 
   const solarNoonUtcMin = 720 - lon * 4 - eqTimeMin;
   const tzOffsetMin = -date.getTimezoneOffset();
 
-  const angleForZenith = (zenithDeg: number): string | null => {
+  const angleForZenith = (zenithDeg: number): number | null => {
     const cosH =
       (Math.cos(zenithDeg * RAD) - Math.sin(latRad) * Math.sin(decl)) /
       (Math.cos(latRad) * Math.cos(decl));
@@ -186,7 +184,7 @@ function computeSunEvents(lat: number, lon: number, date: Date, locale: 'fr-FR' 
   };
 
   const haSunset = angleForZenith(90.833);
-  const haAstro = angleForZenith(108.0); // -18° sous l'horizon
+  const haAstro = angleForZenith(108.0);
 
   return {
     sunsetStr:
@@ -533,7 +531,6 @@ export default function App() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [popupBlockedMsg, setPopupBlockedMsg] = useState<string | null>(null);
 
-  // État GPS & Météo Astro (par défaut : Témiscouata-sur-le-Lac)
   const [gpsLatInput, setGpsLatInput] = useState<string>('47.6800');
   const [gpsLonInput, setGpsLonInput] = useState<string>('-68.8800');
   const [gpsPlaceInput, setGpsPlaceInput] = useState<string>('Témiscouata-sur-le-Lac');
@@ -541,35 +538,22 @@ export default function App() {
   const [weatherLoading, setWeatherLoading] = useState<boolean>(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
 
-  // Simulateur Module 1 (Echantillonnage)
   const [calcFocal, setCalcFocal] = useState<number>(500);
   const [calcPixel, setCalcPixel] = useState<number>(3.76);
-
-  // Simulateur Module 2 (Couple Monture Harmonique & Contrepoids)
   const [calcPayloadKg, setCalcPayloadKg] = useState<number>(9.5);
   const [calcTubeRadiusCm, setCalcTubeRadiusCm] = useState<number>(14);
-
-  // Simulateur Module 4 (Temps de Pose Unitaire & Pollution Lumineuse)
   const [calcBortle, setCalcBortle] = useState<number>(5);
   const [calcFilterBand, setCalcFilterBand] = useState<'broadband' | 'dualband' | 'sho'>('dualband');
-
-  // Simulateur Module 5 (Zone Critique de Focus CFZ & EAF)
   const [calcFokusFD, setCalcFokusFD] = useState<number>(4.8);
   const [calcMicronStep, setCalcMicronStep] = useState<number>(2.5);
-
-  // Simulateur Module 6 (Comparateur Avant / Apres Traitement)
   const [compareSlider, setCompareSlider] = useState<number>(65);
-
-  // Simulateur Module 7 (Regle NPF Trepied Statique)
   const [npfFocal, setNpfFocal] = useState<number>(24);
   const [npfAperture, setNpfAperture] = useState<number>(2.0);
   const [npfPixel, setNpfPixel] = useState<number>(3.76);
 
-  // Quiz Interactif
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
 
-  // Retire le bloc pré-rendu statique au montage React pour éviter tout doublon de H1 dans le DOM actif
   useEffect(() => {
     const staticNode = document.getElementById('astroberb-static-content');
     if (staticNode) {
@@ -825,7 +809,7 @@ export default function App() {
     try {
       localStorage.setItem('astroberb_lang', lang);
     } catch {
-      // Ignorer les erreurs d'accès au stockage local
+      // Ignorer
     }
   }, [lang]);
 
@@ -928,7 +912,7 @@ export default function App() {
           setTimeout(() => setCopiedCode(null), 2500);
         })
         .catch(() => {
-          // Fallback silencieux si clipboard indisponible
+          // Ignorer
         });
     }
   };
@@ -3840,7 +3824,6 @@ export default function App() {
 
   const currentModule = modules.find((m) => m.id === selectedModuleId);
 
-  // 1. Calculateur Optique Module 1 (Echantillonnage)
   const safeFocal = clampNumber(calcFocal, 10, 5000, 500);
   const safePixel = clampNumber(calcPixel, 0.5, 20, 3.76);
   const pixelScaleResult = ((206.265 * safePixel) / safeFocal).toFixed(2);
@@ -3849,14 +3832,12 @@ export default function App() {
   if (scaleNum < 0.8) calcVerdict = currentT.calcVerdictOver;
   else if (scaleNum > 2.0) calcVerdict = currentT.calcVerdictUnder;
 
-  // 2. Calculateur Couple Module 2 (Monture Harmonique)
   const safePayloadKg = clampNumber(calcPayloadKg, 0.5, 40, 9.5);
   const safeTubeRadiusCm = clampNumber(calcTubeRadiusCm, 1, 60, 14);
   const torqueNm = (safePayloadKg * 9.81 * (safeTubeRadiusCm / 100)).toFixed(1);
   const torqueNum = parseFloat(torqueNm);
   const needsCounterweight = torqueNum > 14.5 || safePayloadKg > 12;
 
-  // 3. Calculateur Temps de Pose Module 4 (Swamp Factor CMOS)
   const safeBortle = clampNumber(calcBortle, 1, 9, 5);
   const baseDarkSkySec =
     calcFilterBand === 'broadband' ? 180 : calcFilterBand === 'dualband' ? 300 : 360;
@@ -3866,7 +3847,6 @@ export default function App() {
     Math.min(600, Math.round(baseDarkSkySec / bortleFactor / 15) * 15)
   );
 
-  // 4. Calculateur EAF Module 5 (Zone Critique CFZ & Step Size)
   const safeFD = clampNumber(calcFokusFD, 1.2, 25, 4.8);
   const safeMicronStep = clampNumber(calcMicronStep, 0.2, 50, 2.5);
   const cfzMicrons = Math.round(2.68 * safeFD * safeFD);
@@ -3875,7 +3855,6 @@ export default function App() {
     Math.round((cfzMicrons * 1.6) / safeMicronStep)
   );
 
-  // 5. Calculateur Regle NPF Module 7
   const safeNpfFocal = clampNumber(npfFocal, 8, 400, 24);
   const safeNpfAperture = clampNumber(npfAperture, 1.0, 22, 2.0);
   const safeNpfPixel = clampNumber(npfPixel, 0.5, 15, 3.76);
@@ -3928,13 +3907,14 @@ export default function App() {
     ? 'sepia hue-rotate-[-50deg] saturate-200 brightness-50'
     : '';
 
+  // WCAG 1.4.11 : bordures claires >= 3:1 sur fonds sombres et anneaux de focus visibles
   const controlBorderClass = nightVision
-    ? 'border-2 border-rose-200 focus:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
-    : 'border-2 border-slate-200 focus:border-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
+    ? 'border-2 border-rose-200 focus:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+    : 'border-2 border-slate-100 focus:border-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
 
   const buttonBoundaryClass = nightVision
-    ? 'border-2 border-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200'
-    : 'border-2 border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
+    ? 'border-2 border-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+    : 'border-2 border-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
 
   return (
     <div
@@ -3944,7 +3924,6 @@ export default function App() {
           : 'bg-[#030712] text-slate-100 selection:bg-cyan-500 selection:text-slate-950'
       }`}
     >
-      {/* WCAG 2.4.1 : Lien d'évitement (Skip link) sans display:none */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-cyan-400 focus:text-slate-950 focus:font-black focus:text-xs focus:shadow-2xl border-2 border-white"
@@ -3952,20 +3931,19 @@ export default function App() {
         {currentT.skipToMain}
       </a>
 
-      {/* EN-TETE AVEC MODE NUIT & MODE NOMADE TERRAIN */}
       {!fieldMode && (
         <header
           className={`border-b sticky top-0 z-50 backdrop-blur-md ${
             nightVision
               ? 'border-rose-300 bg-[#120101]/95 text-rose-100'
-              : 'border-slate-400 bg-[#030712]/95'
+              : 'border-slate-300 bg-[#030712]/95'
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 py-3.5 md:h-20 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                className="flex items-center space-x-3 cursor-pointer group text-left rounded-2xl px-2 py-1 border border-transparent hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className={`flex items-center space-x-3 cursor-pointer group text-left rounded-2xl px-2.5 py-1.5 ${buttonBoundaryClass}`}
                 onClick={() => setActiveTab('home')}
               >
                 <AstroberbLogo className="w-10 h-10" />
@@ -4014,10 +3992,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('pack')}
-                  className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-lg text-white border-2 ${
+                  className={`px-3 py-1.5 rounded-xl font-bold text-xs shadow-lg text-white ${buttonBoundaryClass} ${
                     nightVision
-                      ? 'bg-rose-800 border-rose-200'
-                      : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700 border-amber-200'
+                      ? 'bg-rose-800'
+                      : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700'
                   }`}
                 >
                   {currentT.packBtnShort}
@@ -4128,10 +4106,10 @@ export default function App() {
                   e.preventDefault();
                   setActiveTab('pack');
                 }}
-                className={`px-3.5 py-2 rounded-xl font-bold text-xs shadow-lg hover:opacity-95 transition text-white border-2 ${
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs shadow-lg hover:opacity-95 transition text-white ${buttonBoundaryClass} ${
                   nightVision
-                    ? 'bg-rose-800 border-rose-200'
-                    : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700 border-amber-200'
+                    ? 'bg-rose-800'
+                    : 'bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700'
                 }`}
               >
                 {currentT.packBtnShort}
@@ -4139,7 +4117,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* BANDEAU ACCES RAPIDE AUX COURS DEVERROUILLES + PROGRESSION */}
           {unlockedModules.length > 0 && (
             <div
               className={`border-t py-2.5 px-4 ${
@@ -4162,14 +4139,14 @@ export default function App() {
                       key={m.id}
                       type="button"
                       onClick={() => openModuleDetail(m.id, false)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5 border-2 ${
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5 ${buttonBoundaryClass} ${
                         isSelected
                           ? nightVision
-                            ? 'bg-rose-600 text-white border-white scale-105'
-                            : 'bg-cyan-400 text-slate-950 border-white scale-105'
+                            ? 'bg-rose-600 text-white scale-105'
+                            : 'bg-cyan-400 text-slate-950 scale-105'
                           : isDone
-                          ? 'bg-emerald-700 text-white border-emerald-200'
-                          : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-200'
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-slate-800 hover:bg-slate-700 text-white'
                       }`}
                     >
                       <span aria-hidden="true">{isDone ? '✓' : '🚀'}</span>{' '}
@@ -4177,17 +4154,17 @@ export default function App() {
                     </button>
                   );
                 })}
-                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-black/70 border border-slate-200 ml-1">
+                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-black/70 border-2 border-slate-200 ml-1">
                   {completedModules.length}/7 ({progressPercentage}%)
                 </span>
                 {completedModules.length > 0 && (
                   <button
                     type="button"
                     onClick={generateCertificate}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-black shadow transition flex items-center gap-1 border-2 ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-black shadow transition flex items-center gap-1 ${buttonBoundaryClass} ${
                       nightVision
-                        ? 'bg-rose-700 hover:bg-rose-600 text-white border-rose-200'
-                        : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-100'
+                        ? 'bg-rose-700 hover:bg-rose-600 text-white'
+                        : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
                     }`}
                   >
                     <span aria-hidden="true">🏆</span> {lang === 'fr' ? 'Certificat' : 'Certificate'}
@@ -4199,7 +4176,6 @@ export default function App() {
         </header>
       )}
 
-      {/* BARRE HAUTE EN MODE NOMADE (PLEIN ÉCRAN TERRAIN) */}
       {fieldMode && (
         <div
           className={`p-4 border-b flex items-center justify-between sticky top-0 z-50 shadow-2xl ${
@@ -4239,10 +4215,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => setFieldMode(false)}
-              className={`px-4 py-1.5 rounded-xl font-black text-xs transition shadow border-2 ${
+              className={`px-4 py-1.5 rounded-xl font-black text-xs transition shadow ${buttonBoundaryClass} ${
                 nightVision
-                  ? 'bg-rose-700 hover:bg-rose-600 text-white border-rose-200'
-                  : 'bg-cyan-400 hover:bg-cyan-300 text-slate-950 border-white'
+                  ? 'bg-rose-700 hover:bg-rose-600 text-white'
+                  : 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
               }`}
             >
               {currentT.exitFieldMode}
@@ -4258,7 +4234,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPopupBlockedMsg(null)}
-              className="font-bold underline shrink-0 px-2 py-1 rounded border border-amber-200"
+              className={`font-bold underline shrink-0 px-3 py-1 rounded-xl ${buttonBoundaryClass}`}
             >
               {currentT.closeBtn}
             </button>
@@ -4266,20 +4242,18 @@ export default function App() {
         </div>
       )}
 
-      {/* CONTENU PRINCIPAL */}
       <main
         id="main-content"
         tabIndex={-1}
         className="max-w-7xl mx-auto px-4 py-10 flex-grow w-full focus:outline-none"
       >
-        {/* VUE LEXIQUE / GLOSSAIRE */}
         {activeTab === 'glossary' && (
           <div id="lexique" className="max-w-4xl mx-auto space-y-8">
             <div className="text-center space-y-3">
               <span
-                className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border ${
+                className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border-2 ${
                   nightVision
-                    ? 'bg-rose-900/50 text-rose-200 border-rose-300'
+                    ? 'bg-rose-900/50 text-rose-200 border-rose-200'
                     : 'bg-cyan-500/20 text-cyan-200 border-cyan-200'
                 }`}
               >
@@ -4344,10 +4318,10 @@ export default function App() {
                           !isModuleUnlocked(item.moduleRef)
                         )
                       }
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-lg text-white border-2 transition ${
+                      className={`text-[11px] font-bold px-2.5 py-1 rounded-lg text-white transition ${buttonBoundaryClass} ${
                         nightVision
-                          ? 'bg-rose-800 hover:bg-rose-700 border-rose-200'
-                          : 'bg-indigo-600 hover:bg-indigo-500 border-indigo-200'
+                          ? 'bg-rose-800 hover:bg-rose-700'
+                          : 'bg-indigo-600 hover:bg-indigo-500'
                       }`}
                     >
                       Module {item.moduleRef} ➔
@@ -4375,7 +4349,6 @@ export default function App() {
 
         {activeTab === 'home' && (
           <div id="catalogue" className="space-y-16">
-            {/* HERO SECTION — Unique <h1> de la page d'accueil (WCAG 2.4.6) */}
             <div
               className={`text-center py-14 px-4 md:px-12 rounded-3xl border space-y-6 shadow-2xl relative overflow-hidden backdrop-blur-sm ${
                 nightVision
@@ -4405,7 +4378,6 @@ export default function App() {
                 {currentT.heroDesc}
               </p>
 
-              {/* PARCOURS SIMPLE EN 3 ÉTAPES + ÉCHANTILLON GRATUIT */}
               <div className="max-w-5xl mx-auto pt-4 pb-2 space-y-5">
                 <h2
                   className={`text-xl md:text-2xl font-black ${
@@ -4476,7 +4448,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* SECTION BÉNÉFICES CONCRETS */}
               <div className="max-w-5xl mx-auto pt-6 pb-2">
                 <h2
                   className={`text-xl md:text-2xl font-black mb-6 ${
@@ -4558,7 +4529,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* VIDEO PROMO DU LOGO EN HAUT DE PAGE */}
               <div
                 className={`max-w-4xl mx-auto mt-8 p-4 md:p-6 rounded-3xl border shadow-2xl text-left space-y-4 ${
                   nightVision
@@ -4607,7 +4577,6 @@ export default function App() {
                 </p>
               </div>
 
-              {/* LECTEUR VIDEO DE BIENVENUE CLASSIQUE */}
               <div
                 className={`max-w-4xl mx-auto p-4 md:p-6 rounded-3xl border shadow-2xl text-left space-y-5 ${
                   nightVision
@@ -4630,7 +4599,6 @@ export default function App() {
                   </video>
                 </div>
 
-                {/* LES 3 PILIERS : AVANT, PENDANT & APRES LA NUIT */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
                   <div
                     className={`p-3.5 rounded-2xl border ${
@@ -4691,7 +4659,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* ENCADRE : HISTORIQUE / IDEE ORIGINALE DU SITE */}
               <div
                 className={`max-w-4xl mx-auto p-6 md:p-8 rounded-3xl border shadow-xl text-left flex flex-col md:flex-row items-center gap-6 backdrop-blur-md ${
                   nightVision
@@ -4727,10 +4694,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleOpenLink(paymentLinks.packIntegral.stripe)}
-                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl border-2 ${
+                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl ${buttonBoundaryClass} ${
                     nightVision
-                      ? 'bg-rose-700 text-white hover:bg-rose-600 border-rose-200'
-                      : 'bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-700 text-white border-cyan-200'
+                      ? 'bg-rose-700 text-white hover:bg-rose-600'
+                      : 'bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-700 text-white'
                   }`}
                 >
                   <span aria-hidden="true">💳</span> {currentT.buyPackFull} ({currentT.buyStripe})
@@ -4738,17 +4705,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleOpenLink(paymentLinks.packIntegral.paypal)}
-                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl border-2 ${
+                  className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition shadow-xl ${buttonBoundaryClass} ${
                     nightVision
-                      ? 'bg-rose-800 text-white hover:bg-rose-700 border-rose-200'
-                      : 'bg-cyan-700 hover:bg-cyan-600 text-white border-cyan-200'
+                      ? 'bg-rose-800 text-white hover:bg-rose-700'
+                      : 'bg-cyan-700 hover:bg-cyan-600 text-white'
                   }`}
                 >
                   <span aria-hidden="true">🅿️</span> {currentT.buyPackFull} ({currentT.buyPayPal})
                 </button>
               </div>
 
-              {/* RÉASSURANCE POST-PAIEMENT EN 3 POINTS */}
               <div className="max-w-3xl mx-auto pt-2 space-y-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
                   {currentT.reassuranceTitle}
@@ -4766,7 +4732,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* BOUTON DEMO GRATUITE MODULE 1 */}
               {!isModuleUnlocked(1) && (
                 <div className="pt-2">
                   <button
@@ -4797,14 +4762,13 @@ export default function App() {
               </div>
             </div>
 
-            {/* MODULE MÉTÉO ASTRO, SEEING, GPS, NUIT ASTRONOMIQUE & ASTRES VISIBLES */}
             <section
               id="meteo-astro-gps"
               aria-labelledby="astro-weather-heading"
               className={`p-6 md:p-8 rounded-3xl border-2 space-y-6 shadow-2xl ${
                 nightVision
                   ? 'bg-rose-950/30 border-rose-200'
-                  : 'bg-slate-900/95 border-cyan-300'
+                  : 'bg-slate-900/95 border-cyan-200'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-400 pb-4">
@@ -4898,7 +4862,6 @@ export default function App() {
 
               {weatherData && (
                 <div className="space-y-6">
-                  {/* INDICATEURS CLÉS : NUIT ASTRONOMIQUE (-18°), LUNE, CLARTÉ & SEEING */}
                   <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
                     <div className="p-3.5 rounded-2xl bg-black/75 border border-slate-300 space-y-1">
                       <div className="text-[11px] text-slate-300 font-semibold">
@@ -4960,7 +4923,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* SYNTHÈSE TERRAIN : POSITION, SEEING, BUÉE & VENT */}
                   <div className="p-4 rounded-2xl bg-black/75 border border-slate-300 text-xs text-slate-100 space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span className="font-bold text-cyan-300">
@@ -4981,7 +4943,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* CRÉNEAUX NOCTURNES */}
                   <div className="space-y-3">
                     <h3 className="text-sm font-black text-white">
                       {currentT.weatherHourlyTitle}
@@ -5015,7 +4976,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* ASTRES VISIBLES DE SAISON */}
                   <div className="space-y-3">
                     <h3 className="text-sm font-black text-amber-300">
                       {currentT.weatherTargetsTitle}
@@ -5049,7 +5009,6 @@ export default function App() {
               )}
             </section>
 
-            {/* COMPARATIF MODULE À LA CARTE VS PACK INTÉGRAL */}
             <div
               className={`p-6 md:p-8 rounded-3xl border space-y-6 ${
                 nightVision
@@ -5099,7 +5058,7 @@ export default function App() {
                       onClick={() =>
                         handleOpenLink(paymentLinks.packIntegral.stripe)
                       }
-                      className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition border-2 border-amber-100"
+                      className={`px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition ${buttonBoundaryClass}`}
                     >
                       <span aria-hidden="true">💳</span> {currentT.buyStripe}
                     </button>
@@ -5108,7 +5067,7 @@ export default function App() {
                       onClick={() =>
                         handleOpenLink(paymentLinks.packIntegral.paypal)
                       }
-                      className="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs transition border-2 border-cyan-200"
+                      className={`px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs transition ${buttonBoundaryClass}`}
                     >
                       <span aria-hidden="true">🅿️</span> {currentT.buyPayPal}
                     </button>
@@ -5117,7 +5076,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* BARRE DE PROGRESSION DU CURSUS */}
             {unlockedModules.length > 0 && (
               <div
                 className={`p-6 rounded-3xl border space-y-3 ${
@@ -5155,7 +5113,6 @@ export default function App() {
               </div>
             )}
 
-            {/* CATALOGUE DES COURSES ET OFFRE INTÉGRALE */}
             <div id="modules" className="space-y-8">
               <div
                 className={`flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-4 ${
@@ -5187,7 +5144,6 @@ export default function App() {
                 </p>
               </div>
 
-              {/* VIDEO DE PROMO DES MODULES JUSTE AVANT LA GRILLE */}
               <div
                 className={`max-w-4xl mx-auto p-4 md:p-6 rounded-3xl border shadow-2xl text-left space-y-4 ${
                   nightVision
@@ -5236,7 +5192,6 @@ export default function App() {
                 </p>
               </div>
 
-              {/* GRILLE DES 7 MODULES + CARTE DU PACK INTÉGRAL */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
                 {modules.map((mod) => {
                   const unlocked = isModuleUnlocked(mod.id);
@@ -5325,10 +5280,10 @@ export default function App() {
                               e.stopPropagation();
                               openModuleDetail(mod.id, false);
                             }}
-                            className={`w-full py-3.5 rounded-xl font-black text-xs shadow-lg transition text-center uppercase tracking-wider flex items-center justify-center gap-2 border-2 ${
+                            className={`w-full py-3.5 rounded-xl font-black text-xs shadow-lg transition text-center uppercase tracking-wider flex items-center justify-center gap-2 ${buttonBoundaryClass} ${
                               nightVision
-                                ? 'bg-rose-700 text-white hover:bg-rose-600 border-rose-200'
-                                : 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-white'
+                                ? 'bg-rose-700 text-white hover:bg-rose-600'
+                                : 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950'
                             }`}
                           >
                             <span aria-hidden="true">▶️</span> {currentT.accessCourse}
@@ -5342,7 +5297,7 @@ export default function App() {
                                   e.stopPropagation();
                                   handleOpenLink(mod.links.stripe);
                                 }}
-                                className="py-3 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-indigo-200"
+                                className={`py-3 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 ${buttonBoundaryClass}`}
                               >
                                 <span aria-hidden="true">💳</span> {currentT.buyStripe}
                               </button>
@@ -5352,7 +5307,7 @@ export default function App() {
                                   e.stopPropagation();
                                   handleOpenLink(mod.links.paypal);
                                 }}
-                                className="py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-cyan-200"
+                                className={`py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 ${buttonBoundaryClass}`}
                               >
                                 <span aria-hidden="true">🅿️</span> {currentT.buyPayPal}
                               </button>
@@ -5376,7 +5331,6 @@ export default function App() {
                   );
                 })}
 
-                {/* CARTE SPECIALE DU PACK INTEGRAL DANS LA GRILLE */}
                 <div className="group relative border-2 border-amber-200 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-2xl bg-gradient-to-b from-amber-950/40 via-slate-900 to-slate-950 hover:scale-105 hover:shadow-[0_0_35px_rgba(245,158,11,0.4)]">
                   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-400/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
@@ -5419,7 +5373,7 @@ export default function App() {
                         onClick={() =>
                           handleOpenLink(paymentLinks.packIntegral.stripe)
                         }
-                        className="py-3 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs font-black text-slate-950 shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-amber-100"
+                        className={`py-3 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs font-black text-slate-950 shadow-md text-center transition flex items-center justify-center gap-1 ${buttonBoundaryClass}`}
                       >
                         <span aria-hidden="true">💳</span> {currentT.buyStripe}
                       </button>
@@ -5428,7 +5382,7 @@ export default function App() {
                         onClick={() =>
                           handleOpenLink(paymentLinks.packIntegral.paypal)
                         }
-                        className="py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 border-2 border-cyan-200"
+                        className={`py-3 px-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-xs font-bold text-white shadow-md text-center transition flex items-center justify-center gap-1 ${buttonBoundaryClass}`}
                       >
                         <span aria-hidden="true">🅿️</span> {currentT.buyPayPal}
                       </button>
@@ -5438,7 +5392,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* SECTION TEMOIGNAGES */}
             <div className="space-y-6 pt-6">
               <h2 className="text-2xl font-black text-center">
                 {currentT.testimonialsTitle}
@@ -5483,7 +5436,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* SECTION FAQ ACCORDEON */}
             <div id="questions-frequentes" className="space-y-4 pt-6 max-w-3xl mx-auto">
               <h2 className="text-2xl font-black text-center">
                 {currentT.faqTitle}
@@ -5497,27 +5449,27 @@ export default function App() {
                 return (
                   <div
                     key={idx}
-                    className={`border-2 rounded-2xl overflow-hidden transition ${
+                    className={`rounded-2xl overflow-hidden transition ${
                       nightVision
-                        ? 'bg-rose-950/30 border-rose-200'
-                        : 'bg-slate-900/90 border-slate-200'
+                        ? 'bg-rose-950/30'
+                        : 'bg-slate-900/90'
                     }`}
                   >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full p-4 text-left font-bold text-sm md:text-base flex justify-between items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                      className={`w-full p-4 rounded-2xl text-left font-bold text-sm md:text-base flex justify-between items-center ${buttonBoundaryClass}`}
                     >
                       <span>{faq.q}</span>
                       <span aria-hidden="true">{isOpen ? '−' : '+'}</span>
                     </button>
                     {isOpen && (
                       <div
-                        className={`p-4 pt-0 text-xs md:text-sm leading-relaxed border-t ${
+                        className={`p-4 text-xs md:text-sm leading-relaxed border-x border-b rounded-b-2xl ${
                           nightVision
-                            ? 'border-rose-300 text-rose-100'
-                            : 'border-slate-400 text-slate-200'
+                            ? 'border-rose-300 text-rose-100 bg-rose-950/20'
+                            : 'border-slate-300 text-slate-200 bg-slate-950/70'
                         }`}
                       >
                         {faq.a}
@@ -5530,7 +5482,6 @@ export default function App() {
           </div>
         )}
 
-        {/* VUE DETAILLEE D'UN MODULE */}
         {activeTab === 'module-detail' && currentModule && activeSlide && (
           <div
             className={`max-w-4xl mx-auto space-y-12 border-2 rounded-3xl p-6 md:p-12 shadow-2xl backdrop-blur-md ${
@@ -5539,7 +5490,6 @@ export default function App() {
                 : 'bg-slate-900/95 border-slate-300'
             }`}
           >
-            {/* BANNIERE MODE APERÇU GRATUIT */}
             {isPreviewMode && !isModuleUnlocked(currentModule.id) && (
               <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-950/90 via-indigo-950/90 to-slate-900 border-2 border-amber-200 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -5558,21 +5508,21 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleOpenLink(currentModule.links.stripe)}
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow border-2 border-indigo-200"
+                    className={`px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow ${buttonBoundaryClass}`}
                   >
                     <span aria-hidden="true">💳</span> {currentT.buyStripe} ({currentModule.priceDisplay} CAD)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpenLink(currentModule.links.paypal)}
-                    className="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold shadow border-2 border-cyan-200"
+                    className={`px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold shadow ${buttonBoundaryClass}`}
                   >
                     <span aria-hidden="true">🅿️</span> {currentT.buyPayPal} ({currentModule.priceDisplay} CAD)
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('pack')}
-                    className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow border-2 border-amber-100"
+                    className={`px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow ${buttonBoundaryClass}`}
                   >
                     {currentT.buyPackFull}
                   </button>
@@ -5580,7 +5530,6 @@ export default function App() {
               </div>
             )}
 
-            {/* BANNIERE DE CONFIRMATION D'ACHAT + COPIE CODE */}
             {justPurchasedModule && activeAccessCode && (
               <div className="p-5 rounded-2xl bg-emerald-950/90 border-2 border-emerald-200 text-emerald-100 text-sm flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
                 <div className="flex flex-wrap items-center gap-2">
@@ -5591,7 +5540,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleCopyCode(activeAccessCode)}
-                    className="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold border-2 border-emerald-200"
+                    className={`px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold ${buttonBoundaryClass}`}
                   >
                     {copiedCode === activeAccessCode
                       ? currentT.copiedBtn
@@ -5601,14 +5550,13 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setJustPurchasedModule(false)}
-                  className="text-xs underline opacity-90 hover:opacity-100 px-2 py-1 rounded border border-emerald-200"
+                  className={`text-xs underline opacity-90 hover:opacity-100 px-3 py-1 rounded-xl ${buttonBoundaryClass}`}
                 >
                   {currentT.closeBtn}
                 </button>
               </div>
             )}
 
-            {/* NAVIGATION HAUT DE MODULE */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
@@ -5639,10 +5587,10 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => toggleCompleteModule(currentModule.id)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition border-2 ${
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition ${buttonBoundaryClass} ${
                       completedModules.includes(currentModule.id)
-                        ? 'bg-emerald-700 text-white border-emerald-200'
-                        : 'bg-slate-800 text-slate-100 hover:bg-slate-700 border-slate-200'
+                        ? 'bg-emerald-700 text-white'
+                        : 'bg-slate-800 text-slate-100 hover:bg-slate-700'
                     }`}
                   >
                     {completedModules.includes(currentModule.id)
@@ -5653,7 +5601,6 @@ export default function App() {
               )}
             </div>
 
-            {/* TITRE & INTRODUCTION DU MODULE */}
             <div className="space-y-3 border-b border-slate-400 pb-6">
               <span
                 className={`inline-block text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-lg border ${
@@ -5676,7 +5623,6 @@ export default function App() {
               </p>
             </div>
 
-            {/* 1. STUDIO DIAPORAMA INTERACTIF */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold flex items-center gap-2">
@@ -5758,12 +5704,12 @@ export default function App() {
                           idx > 0
                         }
                         onClick={() => setCurrentSlideIndex(idx)}
-                        className={`w-3.5 h-3.5 rounded-full transition border-2 ${
+                        className={`w-4 h-4 rounded-full transition border-2 ${
                           safeSlideIndex === idx
                             ? nightVision
                               ? 'bg-rose-400 border-white scale-125'
                               : 'bg-cyan-400 border-white scale-125'
-                            : 'bg-slate-700 border-slate-100'
+                            : 'bg-slate-700 border-white'
                         }`}
                       />
                     ))}
@@ -5779,7 +5725,7 @@ export default function App() {
                         Math.min(activeSlides.length - 1, prev + 1)
                       )
                     }
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-bold text-white transition border-2 border-indigo-200"
+                    className={`px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-bold text-white transition ${buttonBoundaryClass}`}
                   >
                     {isPreviewMode && !isModuleUnlocked(currentModule.id)
                       ? '🔒 Chapitre 2'
@@ -5789,9 +5735,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* SIMULATEURS */}
             {currentModule.calculatorType === 'sampling' && (
-              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-200 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcTitle}
                 </h2>
@@ -5843,7 +5788,7 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'torque' && (
-              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-200 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcTorqueTitle}
                 </h2>
@@ -5904,7 +5849,7 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'exposure' && (
-              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-200 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcExpTitle}
                 </h2>
@@ -5920,7 +5865,7 @@ export default function App() {
                       max="9"
                       value={safeBortle}
                       onChange={(e) => setCalcBortle(Number(e.target.value))}
-                      className="w-full h-3 rounded-lg bg-slate-800 border-2 border-slate-200 accent-cyan-400 mt-3 cursor-pointer"
+                      className={`w-full h-3 rounded-lg bg-slate-800 accent-cyan-400 mt-3 cursor-pointer ${controlBorderClass}`}
                     />
                   </div>
                   <div>
@@ -5958,7 +5903,7 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'focus' && (
-              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-200 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   {currentT.calcFocusTitle}
                 </h2>
@@ -6016,11 +5961,11 @@ export default function App() {
             )}
 
             {currentModule.calculatorType === 'compare' && (
-              <div className="space-y-4 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-4 bg-black/70 border-2 border-cyan-200 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold">
                   {currentT.calcCompareTitle}
                 </h2>
-                <div className="relative h-64 md:h-80 rounded-2xl overflow-hidden border-2 border-slate-200 select-none">
+                <div className="relative h-64 md:h-80 rounded-2xl overflow-hidden border-2 border-slate-100 select-none">
                   <img
                     src="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1000&q=80"
                     alt={lang === 'fr' ? 'Rendu final après traitement GraXpert, SPCC et GHS' : 'Final image after GraXpert, SPCC, and GHS processing'}
@@ -6057,13 +6002,13 @@ export default function App() {
                   max="95"
                   value={compareSlider}
                   onChange={(e) => setCompareSlider(Number(e.target.value))}
-                  className="w-full h-3 rounded-lg bg-slate-800 border-2 border-slate-200 accent-cyan-400 cursor-ew-resize"
+                  className={`w-full h-3 rounded-lg bg-slate-800 accent-cyan-400 cursor-ew-resize ${controlBorderClass}`}
                 />
               </div>
             )}
 
             {currentModule.calculatorType === 'npf' && (
-              <div className="space-y-5 bg-black/70 border-2 border-cyan-300 p-6 md:p-8 rounded-3xl shadow-xl">
+              <div className="space-y-5 bg-black/70 border-2 border-cyan-200 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 className="text-lg font-bold">{currentT.calcNpfTitle}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
@@ -6125,7 +6070,6 @@ export default function App() {
               </div>
             )}
 
-            {/* SECTIONS RESERVEES AUX ELEVES DEBLOQUES */}
             {isModuleUnlocked(currentModule.id) && (
               <>
                 <div className="space-y-4">
@@ -6219,18 +6163,18 @@ export default function App() {
                             const isSelected = selectedAnswers[qIdx] === oIdx;
                             const isCorrect = q.correct === oIdx;
                             let btnStyle =
-                              'bg-black/70 border-2 border-slate-200 hover:border-cyan-300';
+                              'bg-black/70 border-2 border-slate-100 hover:border-cyan-200';
                             if (quizSubmitted) {
                               if (isCorrect) {
                                 btnStyle =
-                                  'bg-emerald-950/90 border-2 border-emerald-200 text-emerald-100 font-bold';
+                                  'bg-emerald-950/90 border-2 border-white text-emerald-100 font-bold';
                               } else if (isSelected && !isCorrect) {
                                 btnStyle =
-                                  'bg-rose-950/90 border-2 border-rose-200 text-rose-100';
+                                  'bg-rose-950/90 border-2 border-white text-rose-100';
                               }
                             } else if (isSelected) {
                               btnStyle =
-                                'bg-indigo-700/70 border-2 border-cyan-200 text-white font-bold';
+                                'bg-indigo-700/70 border-2 border-white text-white font-bold';
                             }
 
                             return (
@@ -6244,7 +6188,7 @@ export default function App() {
                                     [qIdx]: oIdx,
                                   }))
                                 }
-                                className={`w-full text-left p-3.5 rounded-xl text-xs md:text-sm transition flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${btnStyle}`}
+                                className={`w-full text-left p-3.5 rounded-xl text-xs md:text-sm transition flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${btnStyle}`}
                               >
                                 <span>{opt}</span>
                                 {quizSubmitted && isCorrect && <span aria-hidden="true">✓</span>}
@@ -6278,7 +6222,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={handleSubmitQuiz}
-                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs uppercase tracking-wider shadow-lg border-2 border-cyan-200"
+                        className={`px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs uppercase tracking-wider shadow-lg ${buttonBoundaryClass}`}
                       >
                         {currentT.quizSubmit}
                       </button>
@@ -6325,7 +6269,7 @@ export default function App() {
                                 : currentModule.titleEn
                             )
                           }
-                          className="shrink-0 py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs flex items-center justify-center gap-2 transition hover:opacity-95 shadow-lg border-2 border-cyan-200"
+                          className={`shrink-0 py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white font-black text-xs flex items-center justify-center gap-2 transition hover:opacity-95 shadow-lg ${buttonBoundaryClass}`}
                         >
                           <span aria-hidden="true">📥</span> {currentT.generatePdfBtn}
                         </button>
@@ -6367,7 +6311,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleCopyCode(activeAccessCode)}
-                    className="px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black border-2 border-white"
+                    className={`px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black ${buttonBoundaryClass}`}
                   >
                     {copiedCode === activeAccessCode
                       ? currentT.copiedBtn
@@ -6392,7 +6336,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={generateCertificate}
-                className="w-full px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg transition border-2 border-amber-100"
+                className={`w-full px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg transition ${buttonBoundaryClass}`}
               >
                 {currentT.certTitle}
               </button>
@@ -6402,7 +6346,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('home')}
-                className="text-xs font-bold text-cyan-300 hover:underline px-3 py-1.5 rounded-xl border border-cyan-200"
+                className={`text-xs font-bold text-cyan-300 hover:underline px-3 py-1.5 rounded-xl ${buttonBoundaryClass}`}
               >
                 {currentT.viewUnlocked}
               </button>
@@ -6432,14 +6376,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleOpenLink(paymentLinks.packIntegral.stripe)}
-                className="flex-1 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-extrabold text-white text-sm shadow-lg hover:opacity-95 transition border-2 border-cyan-200"
+                className={`flex-1 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-extrabold text-white text-sm shadow-lg hover:opacity-95 transition ${buttonBoundaryClass}`}
               >
                 {currentT.payCardStripe}
               </button>
               <button
                 type="button"
                 onClick={() => handleOpenLink(paymentLinks.packIntegral.paypal)}
-                className="flex-1 py-4 rounded-2xl bg-cyan-700 hover:bg-cyan-600 font-extrabold text-white text-sm shadow-lg transition border-2 border-cyan-200"
+                className={`flex-1 py-4 rounded-2xl bg-cyan-700 hover:bg-cyan-600 font-extrabold text-white text-sm shadow-lg transition ${buttonBoundaryClass}`}
               >
                 {currentT.payWithPaypal}
               </button>
@@ -6472,7 +6416,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={isVerifyingCode}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-bold text-white text-sm shadow-lg hover:opacity-95 transition disabled:opacity-50 border-2 border-cyan-200"
+                className={`w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 font-bold text-white text-sm shadow-lg hover:opacity-95 transition disabled:opacity-50 ${buttonBoundaryClass}`}
               >
                 {isVerifyingCode ? currentT.verifyingBtn : currentT.unlockBtn}
               </button>
@@ -6485,7 +6429,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('home')}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold border-2 border-emerald-200"
+                  className={`px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold ${buttonBoundaryClass}`}
                 >
                   {currentT.viewUnlocked}
                 </button>
@@ -6521,7 +6465,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={generateCertificate}
-                  className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition border-2 border-amber-100"
+                  className={`w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition ${buttonBoundaryClass}`}
                 >
                   <span aria-hidden="true">🖨️</span> {currentT.certTitle}
                 </button>
@@ -6537,7 +6481,7 @@ export default function App() {
           className={`border-t py-10 mt-20 text-xs ${
             nightVision
               ? 'border-rose-300 bg-[#120101] text-rose-200'
-              : 'border-slate-400 bg-[#010308] text-slate-200'
+              : 'border-slate-300 bg-[#010308] text-slate-200'
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -6581,7 +6525,7 @@ export default function App() {
           aria-labelledby="legal-modal-title"
           className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
         >
-          <div className="bg-slate-900 border-2 border-slate-200 rounded-3xl max-w-2xl w-full p-6 md:p-8 space-y-4 max-h-[85vh] overflow-y-auto">
+          <div className="bg-slate-900 border-2 border-slate-100 rounded-3xl max-w-2xl w-full p-6 md:p-8 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-400 pb-3">
               <h2 id="legal-modal-title" className="text-lg font-bold text-white">
                 {legalModal === 'terms'
