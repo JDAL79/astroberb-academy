@@ -56,6 +56,7 @@ interface AstroHourForecast {
   humidity: number;
   dewPointC: number;
   windKmh: number;
+  seeingArcsec: number;
 }
 
 interface AstroWeatherData {
@@ -72,8 +73,13 @@ interface AstroWeatherData {
   currentClarityScore: number;
   currentClarityLabelFr: string;
   currentClarityLabelEn: string;
+  currentSeeingArcsec: number;
+  seeingVerdictFr: string;
+  seeingVerdictEn: string;
   dewAlertFr: string;
   dewAlertEn: string;
+  windAlertFr: string;
+  windAlertEn: string;
   hours: AstroHourForecast[];
 }
 
@@ -84,6 +90,8 @@ interface VisibleTargetItem {
   typeFr: string;
   typeEn: string;
   bestMonths: number[];
+  windowFr: string;
+  windowEn: string;
   filterTipFr: string;
   filterTipEn: string;
 }
@@ -100,6 +108,21 @@ const clampNumber = (raw: number, min: number, max: number, fallback: number): n
   if (Number.isNaN(raw) || !Number.isFinite(raw)) return fallback;
   return Math.max(min, Math.min(max, raw));
 };
+
+// Estimation du Seeing atmosphérique (en secondes d'arc) à partir du vent, des nuages et de l'humidité
+function estimateSeeingArcsec(
+  windKmh: number,
+  cloudHigh: number,
+  cloudMid: number,
+  humidity: number
+): number {
+  const windPenalty = Math.max(0, (windKmh - 10) * 0.045);
+  const highCloudPenalty = (cloudHigh / 100) * 0.65;
+  const midCloudPenalty = (cloudMid / 100) * 0.45;
+  const humidityPenalty = humidity > 85 ? ((humidity - 85) / 15) * 0.35 : 0;
+  const raw = 1.65 + windPenalty + highCloudPenalty + midCloudPenalty + humidityPenalty;
+  return Number(clampNumber(raw, 1.1, 5.5, 2.4).toFixed(1));
+}
 
 // Calcul astronomique local des crépuscules/levers/couchers (altitude solaire -18° pour la nuit astronomique)
 const RAD = Math.PI / 180;
@@ -159,7 +182,7 @@ function computeSunEvents(lat: number, lon: number, date: Date, locale: 'fr-FR' 
       (Math.cos(zenithDeg * RAD) - Math.sin(latRad) * Math.sin(decl)) /
       (Math.cos(latRad) * Math.cos(decl));
     if (cosH < -1 || cosH > 1) return null;
-    return (Math.acos(cosH) * DEG * 4);
+    return Math.acos(cosH) * DEG * 4;
   };
 
   const haSunset = angleForZenith(90.833);
@@ -190,7 +213,6 @@ function computeMoonInfo(date: Date): {
   labelFr: string;
   labelEn: string;
 } {
-  // Cycle lunaire synodique de référence (29.53058867 jours)
   const synodicMonth = 29.53058867;
   const knownNewMoonMs = Date.UTC(2024, 0, 11, 11, 57, 0);
   const daysSince = (date.getTime() - knownNewMoonMs) / 86400000;
@@ -240,6 +262,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Nébuleuse en émission & réflexion',
     typeEn: 'Emission & reflection nebula',
     bestMonths: [10, 11, 12, 1, 2, 3],
+    windowFr: 'Soirée & milieu de nuit',
+    windowEn: 'Evening & midnight',
     filterTipFr: 'Grand champ ou focale courte/moyenne ; poses courtes pour protéger le cœur.',
     filterTipEn: 'Widefield to medium focal length; short subs protect the bright core.',
   },
@@ -250,6 +274,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Amas ouvert & nébulosité bleue',
     typeEn: 'Open cluster & reflection nebulosity',
     bestMonths: [9, 10, 11, 12, 1, 2],
+    windowFr: 'Début à milieu de nuit',
+    windowEn: 'Early to mid-night',
     filterTipFr: 'Bande large (UV/IR Cut) sous ciel sombre pour les nébulosités de réflexion.',
     filterTipEn: 'Broadband (UV/IR Cut) under dark skies for reflection wisps.',
   },
@@ -260,6 +286,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Galaxie spirale',
     typeEn: 'Spiral galaxy',
     bestMonths: [8, 9, 10, 11, 12, 1],
+    windowFr: 'Crépuscule & première partie de nuit',
+    windowEn: 'Dusk & early night',
     filterTipFr: 'Focale 250–600 mm ; étirement GHS progressif pour les bandes de poussière.',
     filterTipEn: '250–600mm focal length; gentle GHS stretch brings out dust lanes.',
   },
@@ -270,6 +298,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Nébuleuse en émission (Hα / OIII)',
     typeEn: 'Emission nebula (Hα / OIII)',
     bestMonths: [11, 12, 1, 2, 3],
+    windowFr: 'Milieu à fin de nuit',
+    windowEn: 'Midnight to pre-dawn',
     filterTipFr: 'Excellente cible Dual-Band ou SHO même avec présence lunaire.',
     filterTipEn: 'Great Dual-Band or SHO target even when the Moon is up.',
   },
@@ -280,6 +310,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Nébuleuse sombre & émission',
     typeEn: 'Dark & emission nebula',
     bestMonths: [11, 12, 1, 2],
+    windowFr: 'Soirée & milieu de nuit',
+    windowEn: 'Evening & midnight',
     filterTipFr: 'Dual-Band ou bande large avec bon signal sur Alnitak maîtrisé.',
     filterTipEn: 'Dual-band or broadband with Alnitak glare well controlled.',
   },
@@ -290,6 +322,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Nébuleuses en émission',
     typeEn: 'Emission nebulae',
     bestMonths: [9, 10, 11, 12, 1],
+    windowFr: 'Début à milieu de nuit',
+    windowEn: 'Early to mid-night',
     filterTipFr: 'Idéal en Dual-Band ou SHO sur plusieurs heures d’intégration.',
     filterTipEn: 'Ideal for Dual-Band or SHO multi-hour sessions.',
   },
@@ -300,6 +334,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Groupe de galaxies',
     typeEn: 'Galaxy group',
     bestMonths: [2, 3, 4, 5],
+    windowFr: 'Milieu à fin de nuit',
+    windowEn: 'Midnight to pre-dawn',
     filterTipFr: 'Focale moyenne à longue (500–1200 mm) et ciel bien dégagé.',
     filterTipEn: 'Medium to long focal length (500–1200mm) under clear skies.',
   },
@@ -310,6 +346,8 @@ const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
     typeFr: 'Nébuleuse en émission',
     typeEn: 'Emission nebula',
     bestMonths: [6, 7, 8, 9, 10],
+    windowFr: 'Soirée & début de nuit',
+    windowEn: 'Evening & early night',
     filterTipFr: 'Superbe au grand champ ou en Dual-Band / SHO.',
     filterTipEn: 'Great at wide focal lengths or in Dual-Band / SHO.',
   },
@@ -567,32 +605,46 @@ export default function App() {
         if (startIdx < 0) startIdx = 0;
 
         const nextHours: AstroHourForecast[] = [];
-        for (let i = startIdx; i < Math.min(times.length, startIdx + 12); i++) {
+        for (let i = startIdx; i < Math.min(times.length, startIdx + 18); i++) {
           const timePart = times[i].slice(11, 16);
+          const cloudLow = Math.round(Number(hourly.cloud_cover_low?.[i] ?? 0));
+          const cloudMid = Math.round(Number(hourly.cloud_cover_mid?.[i] ?? 0));
+          const cloudHigh = Math.round(Number(hourly.cloud_cover_high?.[i] ?? 0));
+          const humidity = Math.round(Number(hourly.relative_humidity_2m?.[i] ?? 0));
+          const windKmh = Math.round(Number(hourly.wind_speed_10m?.[i] ?? 0));
           nextHours.push({
             time: timePart,
             cloudCover: Math.round(Number(hourly.cloud_cover?.[i] ?? 0)),
-            cloudLow: Math.round(Number(hourly.cloud_cover_low?.[i] ?? 0)),
-            cloudMid: Math.round(Number(hourly.cloud_cover_mid?.[i] ?? 0)),
-            cloudHigh: Math.round(Number(hourly.cloud_cover_high?.[i] ?? 0)),
+            cloudLow,
+            cloudMid,
+            cloudHigh,
             tempC: Number(Number(hourly.temperature_2m?.[i] ?? 0).toFixed(1)),
-            humidity: Math.round(Number(hourly.relative_humidity_2m?.[i] ?? 0)),
+            humidity,
             dewPointC: Number(Number(hourly.dew_point_2m?.[i] ?? 0).toFixed(1)),
-            windKmh: Math.round(Number(hourly.wind_speed_10m?.[i] ?? 0)),
+            windKmh,
+            seeingArcsec: estimateSeeingArcsec(windKmh, cloudHigh, cloudMid, humidity),
           });
         }
 
-        const first = nextHours[0] ?? {
-          time: '--:--',
-          cloudCover: 0,
-          cloudLow: 0,
-          cloudMid: 0,
-          cloudHigh: 0,
-          tempC: 0,
-          humidity: 50,
-          dewPointC: -5,
-          windKmh: 0,
-        };
+        const nightHours = nextHours.filter((h) => {
+          const hourNum = parseInt(h.time.slice(0, 2), 10);
+          return !Number.isNaN(hourNum) && (hourNum >= 19 || hourNum <= 5);
+        });
+        const displayHours = (nightHours.length >= 4 ? nightHours : nextHours).slice(0, 6);
+
+        const first = displayHours[0] ??
+          nextHours[0] ?? {
+            time: '--:--',
+            cloudCover: 0,
+            cloudLow: 0,
+            cloudMid: 0,
+            cloudHigh: 0,
+            tempC: 0,
+            humidity: 50,
+            dewPointC: -5,
+            windKmh: 0,
+            seeingArcsec: 2.2,
+          };
 
         const clarityScore = Math.max(0, Math.min(100, 100 - first.cloudCover));
         let clarityFr = 'Ciel dégagé';
@@ -605,6 +657,17 @@ export default function App() {
           clarityEn = 'Partly cloudy';
         }
 
+        const seeingVal = first.seeingArcsec;
+        let seeingVerdictFr = `Seeing moyen (${seeingVal}'') : bon pour grand champ & poses courtes.`;
+        let seeingVerdictEn = `Average seeing (${seeingVal}'') : good for widefield & short subs.`;
+        if (seeingVal < 1.8) {
+          seeingVerdictFr = `Seeing fin (${seeingVal}'') : idéal pour détails stellaires & galaxies.`;
+          seeingVerdictEn = `Fine seeing (${seeingVal}'') : great for star sharpness & galaxies.`;
+        } else if (seeingVal > 3.0) {
+          seeingVerdictFr = `Seeing agité (${seeingVal}'') : privilégiez échantillonnage > 1.5''/px.`;
+          seeingVerdictEn = `Turbulent seeing (${seeingVal}'') : favor pixel scale > 1.5''/px.`;
+        }
+
         const dewSpread = first.tempC - first.dewPointC;
         const dewAlertFr =
           dewSpread <= 2.5
@@ -614,6 +677,19 @@ export default function App() {
           dewSpread <= 2.5
             ? `High dew risk (temp/dew spread: ${dewSpread.toFixed(1)} °C) — dew heater advised.`
             : `Low to moderate dew risk (temp/dew spread: ${dewSpread.toFixed(1)} °C).`;
+
+        const maxNightWind = displayHours.reduce(
+          (maxVal, h) => Math.max(maxVal, h.windKmh),
+          first.windKmh
+        );
+        const windAlertFr =
+          maxNightWind >= 25
+            ? `Vent soutenu jusqu'à ${maxNightWind} km/h : abri coupe-vent, lestage central et focale courte recommandés.`
+            : `Vent calme à modéré (max ${maxNightWind} km/h) : conditions stables pour le suivi.`;
+        const windAlertEn =
+          maxNightWind >= 25
+            ? `Gusty/breezy winds up to ${maxNightWind} km/h: use a wind break, center ballast, and shorter focal lengths.`
+            : `Calm to moderate wind (up to ${maxNightWind} km/h): steady conditions for guiding.`;
 
         const locale: 'fr-FR' | 'en-US' = lang === 'fr' ? 'fr-FR' : 'en-US';
         const sunEvents = computeSunEvents(safeLat, safeLon, now, locale);
@@ -633,9 +709,14 @@ export default function App() {
           currentClarityScore: clarityScore,
           currentClarityLabelFr: clarityFr,
           currentClarityLabelEn: clarityEn,
+          currentSeeingArcsec: seeingVal,
+          seeingVerdictFr,
+          seeingVerdictEn,
           dewAlertFr,
           dewAlertEn,
-          hours: nextHours,
+          windAlertFr,
+          windAlertEn,
+          hours: displayHours,
         });
       } catch {
         setWeatherError(
@@ -1146,9 +1227,9 @@ export default function App() {
       nextSlide: 'Chapitre suivant ▶',
       proTipLabel: "💡 L'astuce de notre équipe :",
       quickAccessTitle: '⚡ Accès direct à vos formations déverrouillées :',
-      weatherSectionTitle: '🛰️ Météo Astro, Nuit Astronomique & Cibles Visibles (GPS)',
+      weatherSectionTitle: '🛰️ Météo Astro, Seeing, Nuit Astronomique & Cibles (GPS)',
       weatherSectionSub:
-        'Entrez un lieu ou utilisez votre position GPS pour consulter la fenêtre de nuit noire (-18°), l’ennuagement par couche, le risque de buée et les astres de saison.',
+        'Entrez un lieu ou utilisez votre position GPS pour consulter la fenêtre de nuit noire (-18°), le seeing estimé, l’ennuagement par couche, le vent, la buée et les astres de saison.',
       weatherUseGpsBtn: '📍 Ma position GPS',
       weatherPlaceLabel: 'Lieu ou ville :',
       weatherLatLabel: 'Latitude :',
@@ -1159,8 +1240,8 @@ export default function App() {
       weatherAstroDawnLabel: 'Aube astro (-18°)',
       weatherSunriseLabel: 'Lever du Soleil',
       weatherMoonLabel: 'Lune',
-      weatherClarityLabel: 'Clarté actuelle',
-      weatherHourlyTitle: 'Prévisions horaires (Nuages total / bas / hauts, T°, buée & vent)',
+      weatherClarityLabel: 'Clarté & Seeing',
+      weatherHourlyTitle: 'Créneaux nocturnes (Nuages total / bas / hauts, Seeing, T°, buée & vent)',
       weatherTargetsTitle: 'Astres du ciel profond conseillés ce mois-ci',
       calcTitle: "🧮 Simulateur Optique : Calculateur d'Échantillonnage & Seeing",
       calcFocalLabel: 'Focale effective du télescope (mm) :',
@@ -1351,9 +1432,9 @@ export default function App() {
       nextSlide: 'Next Chapter ▶',
       proTipLabel: '💡 Team Pro Tip:',
       quickAccessTitle: '⚡ Direct access to your unlocked courses:',
-      weatherSectionTitle: '🛰️ Astro Weather, Astronomical Night & Visible Targets (GPS)',
+      weatherSectionTitle: '🛰️ Astro Weather, Seeing, Astronomical Night & Targets (GPS)',
       weatherSectionSub:
-        'Enter a location or use your GPS coordinates to check astronomical night (-18°), cloud layers, dew risk, and seasonal deep-sky targets.',
+        'Enter a location or use your GPS coordinates to check astronomical night (-18°), estimated seeing, cloud layers, wind, dew risk, and seasonal targets.',
       weatherUseGpsBtn: '📍 My GPS Location',
       weatherPlaceLabel: 'Place or city:',
       weatherLatLabel: 'Latitude:',
@@ -1364,8 +1445,8 @@ export default function App() {
       weatherAstroDawnLabel: 'Astro Dawn (-18°)',
       weatherSunriseLabel: 'Sunrise',
       weatherMoonLabel: 'Moon',
-      weatherClarityLabel: 'Current clarity',
-      weatherHourlyTitle: 'Hourly forecast (Total / low / high clouds, Temp, dew & wind)',
+      weatherClarityLabel: 'Clarity & Seeing',
+      weatherHourlyTitle: 'Nighttime slots (Total / low / high clouds, Seeing, Temp, dew & wind)',
       weatherTargetsTitle: 'Recommended deep-sky targets this month',
       calcTitle: '🧮 Optical Simulator: Pixel Scale & Seeing Calculator',
       calcFocalLabel: 'Effective Telescope Focal Length (mm):',
@@ -4716,7 +4797,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* MODULE MÉTÉO ASTRO, GPS, NUIT ASTRONOMIQUE & ASTRES VISIBLES */}
+            {/* MODULE MÉTÉO ASTRO, SEEING, GPS, NUIT ASTRONOMIQUE & ASTRES VISIBLES */}
             <section
               id="meteo-astro-gps"
               aria-labelledby="astro-weather-heading"
@@ -4817,7 +4898,7 @@ export default function App() {
 
               {weatherData && (
                 <div className="space-y-6">
-                  {/* INDICATEURS CLÉS : NUIT ASTRONOMIQUE (-18°), LUNE & CLARTÉ */}
+                  {/* INDICATEURS CLÉS : NUIT ASTRONOMIQUE (-18°), LUNE, CLARTÉ & SEEING */}
                   <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
                     <div className="p-3.5 rounded-2xl bg-black/75 border border-slate-300 space-y-1">
                       <div className="text-[11px] text-slate-300 font-semibold">
@@ -4869,7 +4950,7 @@ export default function App() {
                         {currentT.weatherClarityLabel}
                       </div>
                       <div className="text-sm font-black text-emerald-300">
-                        {weatherData.currentClarityScore}%
+                        {weatherData.currentClarityScore}% • {weatherData.currentSeeingArcsec}&quot;
                       </div>
                       <div className="text-[10px] text-slate-200 leading-tight">
                         {lang === 'fr'
@@ -4879,24 +4960,34 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* ALERTE BUÉE & ROSÉE */}
-                  <div className="p-4 rounded-2xl bg-black/75 border border-slate-300 text-xs text-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span className="font-bold text-cyan-300">
-                      📍 {weatherData.placeName} ({weatherData.lat.toFixed(2)}°,{' '}
-                      {weatherData.lon.toFixed(2)}°)
-                    </span>
-                    <span>
-                      💧 {lang === 'fr' ? weatherData.dewAlertFr : weatherData.dewAlertEn}
-                    </span>
+                  {/* SYNTHÈSE TERRAIN : POSITION, SEEING, BUÉE & VENT */}
+                  <div className="p-4 rounded-2xl bg-black/75 border border-slate-300 text-xs text-slate-100 space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="font-bold text-cyan-300">
+                        📍 {weatherData.placeName} ({weatherData.lat.toFixed(2)}°,{' '}
+                        {weatherData.lon.toFixed(2)}°)
+                      </span>
+                      <span className="font-semibold text-emerald-300">
+                        🔭 {lang === 'fr' ? weatherData.seeingVerdictFr : weatherData.seeingVerdictEn}
+                      </span>
+                    </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-slate-700">
+                      <span>
+                        💧 {lang === 'fr' ? weatherData.dewAlertFr : weatherData.dewAlertEn}
+                      </span>
+                      <span>
+                        💨 {lang === 'fr' ? weatherData.windAlertFr : weatherData.windAlertEn}
+                      </span>
+                    </div>
                   </div>
 
-                  {/* PRÉVISIONS HORAIRES SUR 12 HEURES */}
+                  {/* CRÉNEAUX NOCTURNES */}
                   <div className="space-y-3">
                     <h3 className="text-sm font-black text-white">
                       {currentT.weatherHourlyTitle}
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
-                      {weatherData.hours.slice(0, 6).map((hr, idx) => (
+                      {weatherData.hours.map((hr, idx) => (
                         <div
                           key={idx}
                           className="p-3 rounded-2xl bg-black/80 border border-slate-300 space-y-1 text-xs"
@@ -4909,6 +5000,9 @@ export default function App() {
                             <span className="text-[10px] font-normal text-slate-300">
                               (B:{hr.cloudLow}% / H:{hr.cloudHigh}%)
                             </span>
+                          </div>
+                          <div className="text-emerald-300 font-semibold">
+                            🔭 Seeing: {hr.seeingArcsec}&quot;
                           </div>
                           <div className="text-slate-200">
                             🌡️ {hr.tempC}°C • 💧 {hr.humidity}%
@@ -4941,7 +5035,8 @@ export default function App() {
                             </span>
                           </div>
                           <div className="text-indigo-200 font-semibold">
-                            {lang === 'fr' ? target.typeFr : target.typeEn}
+                            {lang === 'fr' ? target.typeFr : target.typeEn} •{' '}
+                            {lang === 'fr' ? target.windowFr : target.windowEn}
                           </div>
                           <p className="text-slate-200 leading-relaxed">
                             {lang === 'fr' ? target.filterTipFr : target.filterTipEn}
