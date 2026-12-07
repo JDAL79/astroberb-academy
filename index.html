@@ -3,14 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Astroberb Academy | Cours d'Astrophotographie</title>
+    <title>Astroberb Academy | Cours d'Astrophotographie &amp; Guides</title>
     <meta
       name="description"
-      content="Formations en astrophotographie : matériel, montures harmoniques, N.I.N.A./ASIAIR et traitement Siril & PixInsight. Accès à vie et fiches PDF."
+      content="Formations en astrophotographie : optiques, montures harmoniques, N.I.N.A./ASIAIR et traitement Siril &amp; PixInsight. Découvrez nos modules dès 9,99 $ CAD !"
     />
     <link rel="canonical" href="https://astroberb.com/" />
 
-    <!-- Données structurées Schema.org (Cours + FAQPage) pour Google et les IA -->
+    <!-- Open Graph / Partage social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://astroberb.com/" />
+    <meta property="og:title" content="Astroberb Academy | Cours d'Astrophotographie" />
+    <meta
+      property="og:description"
+      content="7 modules complets, 6 simulateurs interactifs et 21 fiches PDF A4 pour réussir vos nuits d'astronomie et votre traitement d'image. Accès à vie dès 9,99 $ CAD."
+    />
+    <meta property="og:image" content="https://astroberb.com/logo.jpg" />
+
+    <!-- Données structurées Schema.org (Cours + FAQPage) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -64,11 +74,57 @@
         ]
       }
     </script>
-
-    <!-- Optionnel : ajoute ici ton script d'analytique (ex. Plausible ou GA4) -->
   </head>
   <body class="bg-[#030712] text-slate-100">
     <div id="root"></div>
+    <div id="astroberb-static-content">
+      <header>
+        <p><strong>Astroberb Academy</strong> — Le Collectif d'Astronomes Amateurs</p>
+        <nav aria-label="Liens rapides">
+          <a href="#modules">Catalogue des 7 modules</a>
+          <a href="#lexique">Lexique astro</a>
+          <a href="#pack-integral">Pack Intégral 7-en-1</a>
+          <a href="mailto:contact@astroberb.com">Support Astroberb</a>
+        </nav>
+      </header>
+      <main>
+        <h1>Astroberb Academy : Formations &amp; Astrophotographie</h1>
+        <p>
+          Bienvenue sur Astroberb Academy, la plateforme du Collectif d'Astronomes Amateurs
+          dédiée à l'astronomie générale et à l'astrophotographie du ciel profond et du grand
+          champ. Notre objectif est de simplifier chaque étape sur le terrain, de la préparation
+          de la soirée jusqu'au traitement final des images.
+        </p>
+        <section id="modules">
+          <h2>7 Modules, Simulateurs Interactifs &amp; 21 Fiches PDF A4</h2>
+          <p>
+            Découvrez nos masterclasses couvrant le choix des tubes optiques (lunettes
+            apochromatiques triplets ED et Petzval, Newton, Schmidt-Cassegrain, Ritchey-Chrétien),
+            le calcul d'échantillonnage et du seeing, le réglage du backfocus 55 mm et la
+            correction du tilt mécanique. Apprenez à maîtriser les montures équatoriales à
+            réducteurs harmoniques (Juwei-17, Proxisky UMi-17S, ZWO AM5), la mise en station
+            polaire et l'autoguidage PHD2.
+          </p>
+          <p>
+            Automatisez vos nuits complètes avec N.I.N.A. et ASIAIR (astrométrie ASTAP, Plate
+            Solving, dithering, retournement au méridien sécurisé), optimisez vos caméras CMOS
+            refroidies (IMX533, IMX571, gain HCG, Darks, Flats, Bias) et vos filtres bande
+            étroite Dual-Band ou SHO, réglez votre mise au point motorisée EAF (zone critique de
+            focus CFZ et backlash), traitez vos empilements dans Siril et PixInsight (GraXpert,
+            SPCC, séparation d'étoiles, étirement GHS) et réussissez vos sorties grand champ avec
+            la règle NPF.
+          </p>
+        </section>
+        <section id="pack-integral">
+          <h2>Offres d'Accès à Vie</h2>
+          <p>
+            Chaque module est disponible à la carte à 9,99 $ CAD, ou en Pack Intégral 7-en-1 à
+            49,99 $ CAD incluant les 7 modules, 6 simulateurs, 21 fiches PDF A4 imprimables, le
+            lexique technique, le suivi de progression et le certificat.
+          </p>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
