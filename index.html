@@ -1,52 +1,73 @@
-<!DOCTYPE html>
-<html lang="fr" class="dark">
+<!doctype html>
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <title>Astroberb Academy | Masterclass d'Astrophotographie du Ciel Profond</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Astroberb Academy | Cours d'Astrophotographie</title>
     <meta
       name="description"
-      content="Formations expertes en astrophotographie de A à Z : formules optiques, montures harmoniques (Juwei-17, UMi-17S, AM5), automatisation N.I.N.A./ASIAIR et traitement PixInsight & Siril."
+      content="Formations en astrophotographie : matériel, montures harmoniques, N.I.N.A./ASIAIR et traitement Siril & PixInsight. Accès à vie et fiches PDF."
     />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#030712" />
-
-    <!-- URL canonique principale -->
     <link rel="canonical" href="https://astroberb.com/" />
 
-    <!-- Balises OpenGraph pour partage sur réseaux sociaux -->
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_CA" />
-    <meta property="og:site_name" content="Astroberb Academy" />
-    <meta property="og:url" content="https://astroberb.com/" />
-    <meta property="og:title" content="Astroberb Academy | Masterclass d'Astrophotographie (Édition 2026)" />
-    <meta
-      property="og:description"
-      content="7 modules complets, 6 simulateurs optiques interactifs, quiz et guides PDF A4 pour maîtriser l'astrophotographie du ciel profond."
-    />
-    <meta
-      property="og:image"
-      content="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1200&q=80"
-    />
+    <!-- Données structurées Schema.org (Cours + FAQPage) pour Google et les IA -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Course",
+            "name": "Astroberb Academy — Pack Intégral 7-en-1",
+            "description": "7 modules complets d'astronomie et d'astrophotographie, 6 simulateurs interactifs, 21 fiches PDF A4 imprimables, quiz et certificat.",
+            "provider": {
+              "@type": "Organization",
+              "name": "Astroberb Academy",
+              "url": "https://astroberb.com"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "49.99",
+              "priceCurrency": "CAD",
+              "availability": "https://schema.org/InStock",
+              "url": "https://astroberb.com"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Ce cursus convient-il si nous débutons complètement ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Oui, chaque module part des bases simples avant de progresser vers les réglages terrain et le traitement d'image."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Sous quel format et combien de temps ai-je accès aux cours ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "L'accès est immédiat et à vie sur navigateur (PC, Mac, tablette, mobile) avec 21 fiches techniques PDF A4 imprimables."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Puis-je utiliser le site sur le terrain la nuit sans m'éblouir ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Oui, le Mode Nuit bascule l'interface en spectre rouge pour préserver la vision nocturne et le Mode Nomade épure l'affichage."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
 
-    <!-- Balises Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Astroberb Academy | Masterclass d'Astrophotographie (Édition 2026)" />
-    <meta
-      name="twitter:description"
-      content="7 modules complets, 6 simulateurs optiques interactifs, quiz et guides PDF A4 pour maîtriser l'astrophotographie du ciel profond."
-    />
-    <meta
-      name="twitter:image"
-      content="https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=1200&q=80"
-    />
-
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪐</text></svg>"
-    />
+    <!-- Optionnel : ajoute ici ton script d'analytique (ex. Plausible ou GA4) -->
   </head>
-  <body class="bg-[#030712] text-slate-100 antialiased">
+  <body class="bg-[#030712] text-slate-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
