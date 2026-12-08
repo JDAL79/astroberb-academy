@@ -8,6 +8,8 @@ const WELCOME_VIDEO_URL = '/welcome.mp4';
 const PROMO_LOGO_VIDEO_URL = '/promo-logo.mp4';
 const PROMO_MODULES_VIDEO_URL = '/promo-modules.mp4';
 const LOGO_URL = '/logo.jpg';
+const FOUNDER_MEADE_PHOTO_URL = '/founder-meade.jpg';
+const FOUNDER_CELESTRON_PHOTO_URL = '/founder-celestron.jpg';
 
 type CalculatorType = 'sampling' | 'torque' | 'exposure' | 'focus' | 'compare' | 'npf' | 'none';
 
@@ -1096,9 +1098,14 @@ export default function App() {
       title: 'Astroberb Academy',
       subtitle:
         "Astroberb Academy — Le Collectif d'Astronomes Amateurs en Astronomie & Astrophotographie",
-      heroBadge: '⚡ SUPER PROMO • ENFIN SIMPLE & SANS PRISE DE TÊTE',
       heroDesc:
-        "Bienvenue sur Astroberb Academy ! Nous sommes un groupe de passionnés d'astronomie réunis pour partager nos astuces de terrain : formules optiques, montures harmoniques (Juwei-17, UMi-17S, AM5), automatisation N.I.N.A./ASIAIR et traitement PixInsight & Siril.",
+        "Bienvenue sur Astroberb Academy ! Nous sommes un groupe de passionnés d'astronomie réunis pour partager nos astuces de terrain : informations générales et spécifiques, formules optiques, montures équatoriales et harmoniques (Juwei-17, UMi-17S, AM5), automatisation N.I.N.A./ASIAIR et traitement PixInsight & Siril.",
+      founderBadge: '👤 Le Fondateur d’Astroberb Academy',
+      founderTitle: 'Mon parcours sous les étoiles',
+      founderStory:
+        "Me voici à mes débuts avec mes premiers télescopes : c'est avec le Celestron 130 mm que ma grande aventure astronomique a commencé sur le terrain, et voici mon deuxième achat, un Meade 150 mm. Maintenant, je possède un Askar SQA85 sur monture Proxisky UMi-17S, une caméra 2600MC de ZWO avec EAF ZWO, le tout géré avec un ASIAIR ZWO. Je souhaite que notre site web puisse vous être d'une grande utilité, autant avant, pendant et après vos séances en astronomie, et qu'avec lui vous puissiez progresser, peu importe votre niveau, dans cette merveilleuse passion qu'est l'astronomie. Merci et bon ciel !",
+      founderPhoto1Caption: 'Avec mon Meade 150 mm sur le terrain',
+      founderPhoto2Caption: 'Mon Celestron AstroMaster 130 mm de mes débuts',
       simplePathTitle: '✨ Votre Parcours Sans Prise de Tête en 3 Étapes',
       simpleStep1Title: '1. Choisir & régler sans se tromper',
       simpleStep1Desc:
@@ -1114,15 +1121,6 @@ export default function App() {
       reassurance1: '1. Paiement sécurisé via Stripe ou PayPal',
       reassurance2: '2. Accès immédiat + code multi-appareils',
       reassurance3: '3. Accès à vie + 21 fiches PDF imprimables',
-      compareTitle: 'Un Module (9,99 $) ou le Pack Intégral (49,99 $ CAD) ?',
-      compareSub:
-        'Commencez par un module ciblé ou débloquez l’ensemble du collectif en un seul clic (économie de plus de 25 % vs 7 achats séparés à 9,99 $).',
-      compareSingleTitle: 'Module à la Carte — 9,99 $ CAD',
-      compareSingleDesc:
-        'Idéal pour approfondir un point précis : optiques, monture harmonique, séquenceur, caméras refroidies, autofocus/guidage, traitement ou grand champ.',
-      comparePackTitle: 'Pack Intégral 7-en-1 — 49,99 $ CAD',
-      comparePackDesc:
-        'Les 7 modules complets, les 6 simulateurs interactifs, les 21 fiches PDF A4 imprimables, le lexique, le suivi de progression et le certificat officiel.',
       benefitsTitle: 'Ce que vous saurez faire après les cours',
       benefit1Title: 'Maîtriser son matériel',
       benefit1Desc:
@@ -1301,9 +1299,14 @@ export default function App() {
       title: 'Astroberb Academy',
       subtitle:
         'Astroberb Academy — The Amateur Astronomers Collective in Astronomy & Astrophotography',
-      heroBadge: '⚡ SPECIAL PROMO • SIMPLE & HASSLE-FREE',
       heroDesc:
-        'Welcome to Astroberb Academy! We are a group of astronomy enthusiasts sharing our field tips: optical formulas, strainwave mounts (Juwei-17, UMi-17S, AM5), N.I.N.A./ASIAIR automation, and PixInsight & Siril processing.',
+        'Welcome to Astroberb Academy! We are a group of astronomy enthusiasts sharing our field tips: general and specific information, optical formulas, equatorial and harmonic mounts (Juwei-17, UMi-17S, AM5), N.I.N.A./ASIAIR automation, and PixInsight & Siril processing.',
+      founderBadge: '👤 Astroberb Academy Founder',
+      founderTitle: 'My journey under the stars',
+      founderStory:
+        'Here I am in my early days with my first telescopes: my field astronomy adventure began with a Celestron 130 mm, and here is my second scope, a Meade 150 mm. Today I image with an Askar SQA85 on a Proxisky UMi-17S mount, a ZWO 2600MC camera with a ZWO EAF, all run through a ZWO ASIAIR. I hope this website helps you before, during, and after your astronomy sessions, and lets you progress at your own pace in this wonderful passion. Thank you and clear skies!',
+      founderPhoto1Caption: 'With my Meade 150 mm in the field',
+      founderPhoto2Caption: 'My early Celestron AstroMaster 130 mm setup',
       simplePathTitle: '✨ Your Hassle-Free Path in 3 Clear Steps',
       simpleStep1Title: '1. Choose & dial in without guesswork',
       simpleStep1Desc:
@@ -1319,15 +1322,6 @@ export default function App() {
       reassurance1: '1. Secure checkout via Stripe or PayPal',
       reassurance2: '2. Immediate access + multi-device code',
       reassurance3: '3. Lifetime access + 21 printable PDF sheets',
-      compareTitle: 'Single Module ($9.99) or Full Bundle ($49.99 CAD)?',
-      compareSub:
-        'Start with one focused topic or unlock the entire collective curriculum at once (over 25% savings vs. 7 single modules at $9.99).',
-      compareSingleTitle: 'Single Module — $9.99 CAD',
-      compareSingleDesc:
-        'Ideal for mastering one specific area: optics, harmonic mounts, automation, cooled cameras, focus/guiding, processing, or widefield.',
-      comparePackTitle: '7-in-1 Full Bundle — $49.99 CAD',
-      comparePackDesc:
-        'All 7 modules, all 6 interactive calculators, all 21 printable A4 PDF cheat sheets, glossary, progress tracking, and official certificate.',
       benefitsTitle: 'What you will be able to do after the courses',
       benefit1Title: 'Master your gear',
       benefit1Desc:
@@ -1552,8 +1546,6 @@ export default function App() {
       titleEn: 'Module 1: Choosing Your Telescope & Optics',
       priceDisplay: '9,99 $',
       price: 9.99,
-      badgeFr: '⚡ SUPER PROMO',
-      badgeEn: '⚡ SPECIAL PROMO',
       descFr:
         'Lunettes apochromatiques (Triplet ED), Newton, Ritchey-Chrétien : formules optiques, échantillonnage, backfocus 55 mm, correction du tilt et 3 fiches PDF.',
       descEn:
@@ -1922,8 +1914,6 @@ export default function App() {
       titleEn: 'Module 2: Harmonic Mounts & Polar Alignment',
       priceDisplay: '9,99 $',
       price: 9.99,
-      badgeFr: '⚡ SUPER PROMO',
-      badgeEn: '⚡ SPECIAL PROMO',
       descFr:
         "Maîtriser les montures à réducteurs harmoniques (Juwei-17, Proxisky UMi-17S, ZWO AM5), l'alignement polaire et 3 fiches PDF.",
       descEn:
@@ -2242,8 +2232,6 @@ export default function App() {
       titleEn: 'Module 3: Automated Acquisition (ASIAIR & N.I.N.A.)',
       priceDisplay: '9,99 $',
       price: 9.99,
-      badgeFr: '⚡ SUPER PROMO',
-      badgeEn: '⚡ SPECIAL PROMO',
       descFr:
         'Automatisez 100 % de votre nuit : astrométrie ASTAP, Plate Solving, séquenceur avancé, Dithering, flip méridien et 3 fiches PDF.',
       descEn:
@@ -2543,8 +2531,6 @@ export default function App() {
       titleEn: 'Module 4: Cooled Cameras & Narrowband Filters',
       priceDisplay: '9,99 $',
       price: 9.99,
-      badgeFr: '⚡ SUPER PROMO',
-      badgeEn: '⚡ SPECIAL PROMO',
       descFr:
         'Capteurs CMOS (IMX533, IMX571), Gain HCG, Darks/Flats/Bias, imagerie SHO ou Dual-Band en ville et 3 fiches PDF.',
       descEn:
@@ -2847,8 +2833,6 @@ export default function App() {
       titleEn: 'Module 5: EAF Autofocus & PHD2 Guiding',
       priceDisplay: '9,99 $',
       price: 9.99,
-      badgeFr: '⚡ SUPER PROMO',
-      badgeEn: '⚡ SPECIAL PROMO',
       descFr:
         'Obtenir des étoiles ponctuelles : courbe en V (HFR), calcul de la CFZ, compensation du backlash, PHD2 et 3 fiches PDF.',
       descEn:
@@ -3147,8 +3131,6 @@ export default function App() {
       titleEn: 'Module 6: Advanced Processing (Siril, PixInsight & PS)',
       priceDisplay: '9,99 $',
       price: 9.99,
-      badgeFr: '⚡ SUPER PROMO',
-      badgeEn: '⚡ SPECIAL PROMO',
       descFr:
         "De l'empilement brut au chef-d'œuvre : GraXpert AI, SPCC, Starless, GHS, comparateur interactif et 3 fiches PDF.",
       descEn:
@@ -3449,8 +3431,6 @@ export default function App() {
       titleEn: 'Bonus Module: Travel Setup & Widefield Milky Way',
       priceDisplay: '9,99 $',
       price: 9.99,
-      badgeFr: '⚡ SUPER PROMO',
-      badgeEn: '⚡ SPECIAL PROMO',
       descFr:
         'Voyager léger sous les ciels Bortle 1 : traqueurs nomades, règle NPF, arches de la Voie Lactée et 3 fiches PDF.',
       descEn:
@@ -4357,27 +4337,81 @@ export default function App() {
                   : 'bg-gradient-to-b from-indigo-950/50 via-slate-900/40 to-slate-950/20 border-indigo-300'
               }`}
             >
-              <div
-                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border ${
-                  nightVision
-                    ? 'bg-rose-900/50 text-rose-200 border-rose-300'
-                    : 'bg-cyan-500/20 text-cyan-200 border-cyan-200'
-                }`}
-              >
-                {currentT.heroBadge}
-              </div>
-
               <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight max-w-4xl mx-auto">
                 {currentT.subtitle}
               </h1>
 
               <p
-                className={`max-w-2xl mx-auto text-base md:text-lg leading-relaxed ${
+                className={`max-w-3xl mx-auto text-base md:text-lg leading-relaxed ${
                   nightVision ? 'text-rose-100' : 'text-slate-200'
                 }`}
               >
                 {currentT.heroDesc}
               </p>
+
+              {/* BLOC PRÉSENTATION DU FONDATEUR & PHOTOS DE TERRAIN */}
+              <div
+                className={`max-w-5xl mx-auto p-6 md:p-8 rounded-3xl border-2 text-left space-y-6 shadow-xl ${
+                  nightVision
+                    ? 'bg-rose-950/40 border-rose-200'
+                    : 'bg-slate-950/90 border-cyan-300'
+                }`}
+              >
+                <div className="space-y-1.5">
+                  <span
+                    className={`inline-block text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-lg border ${
+                      nightVision
+                        ? 'bg-rose-900/60 text-rose-200 border-rose-300'
+                        : 'bg-cyan-500/20 text-cyan-200 border-cyan-300'
+                    }`}
+                  >
+                    {currentT.founderBadge}
+                  </span>
+                  <h2 className="text-xl md:text-2xl font-black text-white">
+                    {currentT.founderTitle}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <figure
+                    className={`rounded-2xl overflow-hidden border-2 ${
+                      nightVision ? 'border-rose-300 bg-black/70' : 'border-slate-300 bg-slate-900'
+                    }`}
+                  >
+                    <img
+                      src={FOUNDER_MEADE_PHOTO_URL}
+                      alt={currentT.founderPhoto1Caption}
+                      className={`w-full h-72 object-cover ${mediaNightClass}`}
+                    />
+                    <figcaption className="p-3 text-xs font-semibold text-slate-200 text-center">
+                      {currentT.founderPhoto1Caption}
+                    </figcaption>
+                  </figure>
+
+                  <figure
+                    className={`rounded-2xl overflow-hidden border-2 ${
+                      nightVision ? 'border-rose-300 bg-black/70' : 'border-slate-300 bg-slate-900'
+                    }`}
+                  >
+                    <img
+                      src={FOUNDER_CELESTRON_PHOTO_URL}
+                      alt={currentT.founderPhoto2Caption}
+                      className={`w-full h-72 object-cover ${mediaNightClass}`}
+                    />
+                    <figcaption className="p-3 text-xs font-semibold text-slate-200 text-center">
+                      {currentT.founderPhoto2Caption}
+                    </figcaption>
+                  </figure>
+                </div>
+
+                <p
+                  className={`text-sm md:text-base leading-relaxed ${
+                    nightVision ? 'text-rose-100' : 'text-slate-100'
+                  }`}
+                >
+                  {currentT.founderStory}
+                </p>
+              </div>
 
               <div className="max-w-5xl mx-auto pt-4 pb-2 space-y-5">
                 <h2
@@ -5010,73 +5044,6 @@ export default function App() {
               )}
             </section>
 
-            <div
-              className={`p-6 md:p-8 rounded-3xl border space-y-6 ${
-                nightVision
-                  ? 'bg-rose-950/25 border-rose-300'
-                  : 'bg-slate-900/90 border-indigo-300'
-              }`}
-            >
-              <div className="text-center space-y-1.5 max-w-2xl mx-auto">
-                <h2 className="text-xl md:text-2xl font-black">
-                  {currentT.compareTitle}
-                </h2>
-                <p className="text-xs md:text-sm text-slate-200">
-                  {currentT.compareSub}
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div
-                  className={`p-6 rounded-2xl border space-y-3 ${
-                    nightVision
-                      ? 'bg-black/60 border-rose-300'
-                      : 'bg-slate-950/90 border-slate-300'
-                  }`}
-                >
-                  <h3 className="text-sm font-black text-cyan-300">
-                    {currentT.compareSingleTitle}
-                  </h3>
-                  <p className="text-xs md:text-sm text-slate-200 leading-relaxed">
-                    {currentT.compareSingleDesc}
-                  </p>
-                </div>
-                <div
-                  className={`p-6 rounded-2xl border-2 space-y-3 ${
-                    nightVision
-                      ? 'bg-rose-950/50 border-rose-200'
-                      : 'bg-gradient-to-br from-amber-950/40 via-slate-950 to-indigo-950/40 border-amber-200'
-                  }`}
-                >
-                  <h3 className="text-sm font-black text-amber-300">
-                    {currentT.comparePackTitle}
-                  </h3>
-                  <p className="text-xs md:text-sm text-slate-100 leading-relaxed">
-                    {currentT.comparePackDesc}
-                  </p>
-                  <div className="pt-1 flex flex-wrap gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleOpenLink(paymentLinks.packIntegral.stripe)
-                      }
-                      className={`px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition ${buttonBoundaryClass}`}
-                    >
-                      <span aria-hidden="true">💳</span> {currentT.buyStripe}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleOpenLink(paymentLinks.packIntegral.paypal)
-                      }
-                      className={`px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs transition ${buttonBoundaryClass}`}
-                    >
-                      <span aria-hidden="true">🅿️</span> {currentT.buyPayPal}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             {unlockedModules.length > 0 && (
               <div
                 className={`p-6 rounded-3xl border space-y-3 ${
@@ -5140,8 +5107,8 @@ export default function App() {
                   }`}
                 >
                   {lang === 'fr'
-                    ? 'Choisissez vos modules à la carte ou optez pour le Pack Intégral super promo pour tout débloquer instantanément.'
-                    : 'Choose modules individually or select the Super Promo Full Bundle to unlock everything instantly.'}
+                    ? 'Choisissez vos modules à la carte ou optez pour le Pack Intégral pour tout débloquer instantanément.'
+                    : 'Choose modules individually or select the Full Bundle to unlock everything instantly.'}
                 </p>
               </div>
 
@@ -5225,10 +5192,6 @@ export default function App() {
                             className={`w-full h-full object-cover group-hover:scale-110 transition duration-700 opacity-90 ${mediaNightClass}`}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-
-                          <span className="absolute top-3 left-3 px-3 py-1 rounded-xl bg-amber-400 backdrop-blur-md text-[11px] font-black text-slate-950 border border-amber-100 shadow">
-                            {lang === 'fr' ? mod.badgeFr : mod.badgeEn}
-                          </span>
 
                           <div className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-indigo-700 backdrop-blur-md shadow-lg flex items-center gap-2 text-white border border-indigo-200">
                             <span className="font-black text-sm text-cyan-200">
@@ -5340,7 +5303,7 @@ export default function App() {
                       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/20 via-transparent to-transparent" />
                       <div className="relative space-y-2">
                         <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-widest shadow border border-amber-100">
-                          🔥 Offre Ultime 7-en-1
+                          Offre 7-en-1
                         </span>
                         <div className="text-3xl font-black text-white pt-2 group-hover:text-amber-300 transition-colors">
                           Pack Intégral
