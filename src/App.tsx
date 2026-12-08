@@ -1158,11 +1158,11 @@ export default function App() {
       buyStripe: 'Carte bancaire',
       buyPayPal: 'PayPal',
       buyPackFull: '🔥 Obtenir le Pack Intégral (49.99$ CAD)',
-      packBtnShort: '⚡ SUPER PROMO : Pack Intégral (49.99$)',
+      packBtnShort: '⚡ Pack Intégral (49.99$)',
       freePreviewBtn: '👁️ Essayer la Démo Gratuite (Simulateur + Chapitre 1)',
       previewBannerTitle: '👁️ MODE APERÇU GRATUIT — Module 1',
       previewBannerDesc:
-        "Testez notre simulateur d'échantillonnage et le Chapitre 1 ! Profitez de notre super promo pour tout débloquer.",
+        'Testez notre simulateur d’échantillonnage et le Chapitre 1 ! Profitez du Pack Intégral pour tout débloquer.',
       accessGranted: 'Code validé avec succès ! Cliquez sur vos formations débloquées :',
       invalidCode:
         "Code d'accès invalide. Vérifiez votre courriel ou contactez le support.",
@@ -1362,11 +1362,11 @@ export default function App() {
       buyStripe: 'Credit Card',
       buyPayPal: 'PayPal',
       buyPackFull: '🔥 Get Full Bundle ($49.99 CAD)',
-      packBtnShort: '⚡ SUPER PROMO: Full Bundle ($49.99)',
+      packBtnShort: '⚡ Full Bundle ($49.99)',
       freePreviewBtn: '👁️ Try Free Demo (Simulator + Chapter 1)',
       previewBannerTitle: '👁️ FREE PREVIEW MODE — Module 1',
       previewBannerDesc:
-        'Test our pixel scale simulator and Chapter 1! Take advantage of our special promo to unlock full access.',
+        'Test our pixel scale simulator and Chapter 1! Get the Full Bundle to unlock full access.',
       accessGranted: 'Code validated! Click any unlocked course below:',
       invalidCode: 'Invalid access code. Please check your email or contact support.',
       serviceUnavailable:
@@ -4380,7 +4380,8 @@ export default function App() {
                   >
                     <img
                       src={FOUNDER_MEADE_PHOTO_URL}
-                      alt={currentT.founderPhoto1Caption}
+                      alt=""
+                      aria-hidden="true"
                       className={`w-full h-72 object-cover ${mediaNightClass}`}
                     />
                     <figcaption className="p-3 text-xs font-semibold text-slate-200 text-center">
@@ -4395,7 +4396,8 @@ export default function App() {
                   >
                     <img
                       src={FOUNDER_CELESTRON_PHOTO_URL}
-                      alt={currentT.founderPhoto2Caption}
+                      alt=""
+                      aria-hidden="true"
                       className={`w-full h-72 object-cover ${mediaNightClass}`}
                     />
                     <figcaption className="p-3 text-xs font-semibold text-slate-200 text-center">
@@ -6321,7 +6323,7 @@ export default function App() {
         {activeTab === 'pack' && (
           <div id="pack-integral" className="max-w-xl mx-auto bg-slate-900 border-2 border-amber-200 rounded-3xl p-8 md:p-10 text-center space-y-6 shadow-2xl">
             <span className="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-200 text-xs font-extrabold uppercase tracking-widest">
-              ⚡ SUPER PROMO — 7 Modules + 6 Simulateurs + 21 PDF
+              7 Modules + 6 Simulateurs + 21 PDF
             </span>
             <h1 className="text-3xl font-black text-white">
               {currentT.packTitle}
