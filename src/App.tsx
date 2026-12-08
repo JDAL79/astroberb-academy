@@ -86,16 +86,27 @@ interface AstroWeatherData {
 }
 
 interface VisibleTargetItem {
+  id: string;
   nameFr: string;
   nameEn: string;
   catalog: string;
   typeFr: string;
   typeEn: string;
+  raHours: number;
+  declinationDeg: number;
   bestMonths: number[];
-  windowFr: string;
-  windowEn: string;
   filterTipFr: string;
   filterTipEn: string;
+}
+
+interface ComputedVisibleTarget extends VisibleTargetItem {
+  maxAltitudeDeg: number;
+  currentAltitudeDeg: number;
+  statusLabelFr: string;
+  statusLabelEn: string;
+  bestSlotFr: string;
+  bestSlotEn: string;
+  visibilityScore: number;
 }
 
 const escapeHtml = (str: string): string =>
@@ -254,100 +265,223 @@ function computeMoonInfo(date: Date): {
   return { illuminationPct, labelFr, labelEn };
 }
 
+function computeTargetAltitudeAtDate(
+  raHours: number,
+  declinationDeg: number,
+  latDeg: number,
+  lonDeg: number,
+  date: Date
+): number {
+  const jd = getJulianDate(date);
+  const d = jd - 2451545.0;
+  let gmstHours = (18.697374558 + 24.06570982441908 * d) % 24;
+  if (gmstHours < 0) gmstHours += 24;
+
+  let lstHours = (gmstHours + lonDeg / 15) % 24;
+  if (lstHours < 0) lstHours += 24;
+
+  let haDeg = (lstHours - raHours) * 15;
+  while (haDeg > 180) haDeg -= 360;
+  while (haDeg < -180) haDeg += 360;
+
+  const latRad = latDeg * RAD;
+  const decRad = declinationDeg * RAD;
+  const haRad = haDeg * RAD;
+
+  const sinAlt =
+    Math.sin(latRad) * Math.sin(decRad) +
+    Math.cos(latRad) * Math.cos(decRad) * Math.cos(haRad);
+
+  return Number((Math.asin(clampNumber(sinAlt, -1, 1, 0)) * DEG).toFixed(1));
+}
+
+function evaluateVisibleTargets(
+  targets: VisibleTargetItem[],
+  latDeg: number,
+  lonDeg: number,
+  now: Date
+): ComputedVisibleTarget[] {
+  const month = now.getMonth() + 1;
+  const sampleOffsetsHours = [0, 2, 4, 6, 8];
+
+  return targets
+    .map((item) => {
+      const currentAlt = computeTargetAltitudeAtDate(
+        item.raHours,
+        item.declinationDeg,
+        latDeg,
+        lonDeg,
+        now
+      );
+
+      let maxAlt = currentAlt;
+      let bestOffset = 0;
+
+      for (const offset of sampleOffsetsHours) {
+        const sampleDate = new Date(now.getTime() + offset * 3600 * 1000);
+        const alt = computeTargetAltitudeAtDate(
+          item.raHours,
+          item.declinationDeg,
+          latDeg,
+          lonDeg,
+          sampleDate
+        );
+        if (alt > maxAlt) {
+          maxAlt = alt;
+          bestOffset = offset;
+        }
+      }
+
+      const isGoodMonth = item.bestMonths.includes(month);
+      const isAboveHorizonNow = currentAlt >= 15;
+      const reachesGoodHeightTonight = maxAlt >= 25;
+
+      let bestSlotFr = 'Soirée / début de nuit';
+      let bestSlotEn = 'Early evening';
+      if (bestOffset >= 5) {
+        bestSlotFr = 'Fin de nuit / avant l’aube';
+        bestSlotEn = 'Late night / pre-dawn';
+      } else if (bestOffset >= 2) {
+        bestSlotFr = 'Milieu de nuit';
+        bestSlotEn = 'Mid-night';
+      }
+
+      let statusLabelFr = 'Hauteur limitée à cette latitude';
+      let statusLabelEn = 'Low elevation at this latitude';
+      if (maxAlt < 12) {
+        statusLabelFr = 'Trop bas ou invisible à cette latitude';
+        statusLabelEn = 'Too low or below horizon here';
+      } else if (isAboveHorizonNow && isGoodMonth) {
+        statusLabelFr = `Visible maintenant (${currentAlt > 0 ? `${currentAlt}°` : 'horizon'}) • Pic ${maxAlt}°`;
+        statusLabelEn = `Visible now (${currentAlt > 0 ? `${currentAlt}°` : 'horizon'}) • Peak ${maxAlt}°`;
+      } else if (reachesGoodHeightTonight) {
+        statusLabelFr = `${bestSlotFr} • Culmine à ${maxAlt}°`;
+        statusLabelEn = `${bestSlotEn} • Peaks at ${maxAlt}°`;
+      }
+
+      const visibilityScore =
+        (isGoodMonth ? 30 : 0) +
+        (isAboveHorizonNow ? 40 : 0) +
+        Math.max(0, Math.min(30, maxAlt));
+
+      return {
+        ...item,
+        maxAltitudeDeg: maxAlt,
+        currentAltitudeDeg: currentAlt,
+        statusLabelFr,
+        statusLabelEn,
+        bestSlotFr,
+        bestSlotEn,
+        visibilityScore,
+      };
+    })
+    .filter((t) => t.maxAltitudeDeg >= 15)
+    .sort((a, b) => b.visibilityScore - a.visibilityScore)
+    .slice(0, 6);
+}
+
 const SEASONAL_ASTRO_TARGETS: VisibleTargetItem[] = [
   {
+    id: 'm42',
     nameFr: 'Nébuleuse d’Orion',
     nameEn: 'Orion Nebula',
     catalog: 'M42 / NGC 1976',
     typeFr: 'Nébuleuse en émission & réflexion',
     typeEn: 'Emission & reflection nebula',
+    raHours: 5.588,
+    declinationDeg: -5.39,
     bestMonths: [10, 11, 12, 1, 2, 3],
-    windowFr: 'Soirée & milieu de nuit',
-    windowEn: 'Evening & midnight',
     filterTipFr: 'Grand champ ou focale courte/moyenne ; poses courtes pour protéger le cœur.',
     filterTipEn: 'Widefield to medium focal length; short subs protect the bright core.',
   },
   {
+    id: 'm45',
     nameFr: 'Les Pléiades',
     nameEn: 'Pleiades Cluster',
     catalog: 'M45',
     typeFr: 'Amas ouvert & nébulosité bleue',
     typeEn: 'Open cluster & reflection nebulosity',
+    raHours: 3.79,
+    declinationDeg: 24.12,
     bestMonths: [9, 10, 11, 12, 1, 2],
-    windowFr: 'Début à milieu de nuit',
-    windowEn: 'Early to mid-night',
     filterTipFr: 'Bande large (UV/IR Cut) sous ciel sombre pour les nébulosités de réflexion.',
     filterTipEn: 'Broadband (UV/IR Cut) under dark skies for reflection wisps.',
   },
   {
+    id: 'm31',
     nameFr: 'Galaxie d’Andromède',
     nameEn: 'Andromeda Galaxy',
     catalog: 'M31',
     typeFr: 'Galaxie spirale',
     typeEn: 'Spiral galaxy',
+    raHours: 0.712,
+    declinationDeg: 41.27,
     bestMonths: [8, 9, 10, 11, 12, 1],
-    windowFr: 'Crépuscule & première partie de nuit',
-    windowEn: 'Dusk & early night',
     filterTipFr: 'Focale 250–600 mm ; étirement GHS progressif pour les bandes de poussière.',
     filterTipEn: '250–600mm focal length; gentle GHS stretch brings out dust lanes.',
   },
   {
+    id: 'ngc2237',
     nameFr: 'Nébuleuse de la Rosette',
     nameEn: 'Rosette Nebula',
     catalog: 'NGC 2237',
     typeFr: 'Nébuleuse en émission (Hα / OIII)',
     typeEn: 'Emission nebula (Hα / OIII)',
+    raHours: 6.533,
+    declinationDeg: 5.05,
     bestMonths: [11, 12, 1, 2, 3],
-    windowFr: 'Milieu à fin de nuit',
-    windowEn: 'Midnight to pre-dawn',
     filterTipFr: 'Excellente cible Dual-Band ou SHO même avec présence lunaire.',
     filterTipEn: 'Great Dual-Band or SHO target even when the Moon is up.',
   },
   {
+    id: 'ic434',
     nameFr: 'Nébuleuse de la Tête de Cheval & Flamme',
     nameEn: 'Horsehead & Flame Nebulae',
     catalog: 'IC 434 / NGC 2024',
     typeFr: 'Nébuleuse sombre & émission',
     typeEn: 'Dark & emission nebula',
+    raHours: 5.683,
+    declinationDeg: -2.46,
     bestMonths: [11, 12, 1, 2],
-    windowFr: 'Soirée & milieu de nuit',
-    windowEn: 'Evening & midnight',
     filterTipFr: 'Dual-Band ou bande large avec bon signal sur Alnitak maîtrisé.',
     filterTipEn: 'Dual-band or broadband with Alnitak glare well controlled.',
   },
   {
+    id: 'ic1805',
     nameFr: 'Nébuleuse du Cœur & de l’Âme',
     nameEn: 'Heart & Soul Nebulae',
     catalog: 'IC 1805 / IC 1848',
     typeFr: 'Nébuleuses en émission',
     typeEn: 'Emission nebulae',
+    raHours: 2.545,
+    declinationDeg: 61.45,
     bestMonths: [9, 10, 11, 12, 1],
-    windowFr: 'Début à milieu de nuit',
-    windowEn: 'Early to mid-night',
     filterTipFr: 'Idéal en Dual-Band ou SHO sur plusieurs heures d’intégration.',
     filterTipEn: 'Ideal for Dual-Band or SHO multi-hour sessions.',
   },
   {
-    nameFr: 'Galaxie du Lion / Triplet du Lion',
+    id: 'm65',
+    nameFr: 'Triplet du Lion',
     nameEn: 'Leo Triplet',
     catalog: 'M65 / M66 / NGC 3628',
     typeFr: 'Groupe de galaxies',
     typeEn: 'Galaxy group',
+    raHours: 11.315,
+    declinationDeg: 13.1,
     bestMonths: [2, 3, 4, 5],
-    windowFr: 'Milieu à fin de nuit',
-    windowEn: 'Midnight to pre-dawn',
     filterTipFr: 'Focale moyenne à longue (500–1200 mm) et ciel bien dégagé.',
     filterTipEn: 'Medium to long focal length (500–1200mm) under clear skies.',
   },
   {
+    id: 'ngc7000',
     nameFr: 'Nébuleuse Amérique du Nord',
     nameEn: 'North America Nebula',
     catalog: 'NGC 7000',
     typeFr: 'Nébuleuse en émission',
     typeEn: 'Emission nebula',
+    raHours: 20.98,
+    declinationDeg: 44.33,
     bestMonths: [6, 7, 8, 9, 10],
-    windowFr: 'Soirée & début de nuit',
-    windowEn: 'Evening & early night',
     filterTipFr: 'Superbe au grand champ ou en Dual-Band / SHO.',
     filterTipEn: 'Great at wide focal lengths or in Dual-Band / SHO.',
   },
@@ -1226,7 +1360,7 @@ export default function App() {
       quickAccessTitle: '⚡ Accès direct à vos formations déverrouillées :',
       weatherSectionTitle: '🛰️ Météo Astro, Seeing Estimé, Nuit Astronomique & Cibles (GPS)',
       weatherSectionSub:
-        'Entrez un lieu ou utilisez votre position GPS pour consulter la fenêtre de nuit noire (-18°), le seeing estimé, l’ennuagement par couche, le vent, la buée et les astres de saison.',
+        'Entrez un lieu ou utilisez votre position GPS pour consulter la fenêtre de nuit noire (-18°), le seeing estimé, l’ennuagement par couche, le vent, la buée et les astres adaptés à votre position et à l’heure.',
       weatherUseGpsBtn: '📍 Ma position GPS',
       weatherPlaceLabel: 'Lieu ou ville :',
       weatherLatLabel: 'Latitude :',
@@ -1239,7 +1373,7 @@ export default function App() {
       weatherMoonLabel: 'Lune',
       weatherClarityLabel: 'Clarté & Seeing est.',
       weatherHourlyTitle: 'Créneaux nocturnes (Nuages total / bas / hauts, Seeing est., T°, buée & vent)',
-      weatherTargetsTitle: 'Astres du ciel profond conseillés ce mois-ci',
+      weatherTargetsTitle: 'Astres du ciel profond adaptés à votre position et à la nuit',
       calcTitle: "🧮 Simulateur Optique : Calculateur d'Échantillonnage & Seeing",
       calcFocalLabel: 'Focale effective du télescope (mm) :',
       calcPixelLabel: 'Taille des pixels de la caméra (µm) :',
@@ -1431,7 +1565,7 @@ export default function App() {
       quickAccessTitle: '⚡ Direct access to your unlocked courses:',
       weatherSectionTitle: '🛰️ Astro Weather, Est. Seeing, Astronomical Night & Targets (GPS)',
       weatherSectionSub:
-        'Enter a location or use your GPS coordinates to check astronomical night (-18°), estimated seeing, cloud layers, wind, dew risk, and seasonal targets.',
+        'Enter a location or use your GPS coordinates to check astronomical night (-18°), estimated seeing, cloud layers, wind, dew risk, and targets tailored to your location and time.',
       weatherUseGpsBtn: '📍 My GPS Location',
       weatherPlaceLabel: 'Place or city:',
       weatherLatLabel: 'Latitude:',
@@ -1444,7 +1578,7 @@ export default function App() {
       weatherMoonLabel: 'Moon',
       weatherClarityLabel: 'Clarity & Est. Seeing',
       weatherHourlyTitle: 'Nighttime slots (Total / low / high clouds, Est. Seeing, Temp, dew & wind)',
-      weatherTargetsTitle: 'Recommended deep-sky targets this month',
+      weatherTargetsTitle: 'Deep-sky targets suited to your location & night',
       calcTitle: '🧮 Optical Simulator: Pixel Scale & Seeing Calculator',
       calcFocalLabel: 'Effective Telescope Focal Length (mm):',
       calcPixelLabel: 'Camera Pixel Size (µm):',
@@ -1516,9 +1650,17 @@ export default function App() {
   };
 
   const currentT = t[lang];
-  const currentMonth = new Date().getMonth() + 1;
-  const recommendedTargets = SEASONAL_ASTRO_TARGETS.filter((item) =>
-    item.bestMonths.includes(currentMonth)
+  const activeLat = weatherData
+    ? weatherData.lat
+    : clampNumber(parseFloat(gpsLatInput), -90, 90, 47.68);
+  const activeLon = weatherData
+    ? weatherData.lon
+    : clampNumber(parseFloat(gpsLonInput), -180, 180, -68.88);
+  const recommendedTargets = evaluateVisibleTargets(
+    SEASONAL_ASTRO_TARGETS,
+    activeLat,
+    activeLon,
+    new Date()
   );
 
   const paymentLinks = {
@@ -5045,9 +5187,9 @@ export default function App() {
                       {currentT.weatherTargetsTitle}
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {recommendedTargets.map((target, idx) => (
+                      {recommendedTargets.map((target) => (
                         <div
-                          key={idx}
+                          key={target.id}
                           className="p-4 rounded-2xl bg-black/75 border border-slate-300 space-y-1 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -5060,7 +5202,7 @@ export default function App() {
                           </div>
                           <div className="text-indigo-200 font-semibold">
                             {lang === 'fr' ? target.typeFr : target.typeEn} •{' '}
-                            {lang === 'fr' ? target.windowFr : target.windowEn}
+                            {lang === 'fr' ? target.statusLabelFr : target.statusLabelEn}
                           </div>
                           <p className="text-slate-200 leading-relaxed">
                             {lang === 'fr' ? target.filterTipFr : target.filterTipEn}
