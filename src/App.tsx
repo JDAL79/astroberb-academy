@@ -644,14 +644,14 @@ export default function App() {
         }
 
         const seeingVal = first.seeingArcsec;
-        let seeingVerdictFr = `Seeing moyen (${seeingVal}'') : bon pour grand champ & poses courtes.`;
-        let seeingVerdictEn = `Average seeing (${seeingVal}'') : good for widefield & short subs.`;
+        let seeingVerdictFr = `Seeing estimé moyen (${seeingVal}'') : bon pour grand champ & poses courtes.`;
+        let seeingVerdictEn = `Estimated average seeing (${seeingVal}'') : good for widefield & short subs.`;
         if (seeingVal < 1.8) {
-          seeingVerdictFr = `Seeing fin (${seeingVal}'') : idéal pour détails stellaires & galaxies.`;
-          seeingVerdictEn = `Fine seeing (${seeingVal}'') : great for star sharpness & galaxies.`;
+          seeingVerdictFr = `Seeing estimé fin (${seeingVal}'') : idéal pour détails stellaires & galaxies.`;
+          seeingVerdictEn = `Estimated fine seeing (${seeingVal}'') : great for star sharpness & galaxies.`;
         } else if (seeingVal > 3.0) {
-          seeingVerdictFr = `Seeing agité (${seeingVal}'') : privilégiez échantillonnage > 1.5''/px.`;
-          seeingVerdictEn = `Turbulent seeing (${seeingVal}'') : favor pixel scale > 1.5''/px.`;
+          seeingVerdictFr = `Seeing estimé agité (${seeingVal}'') : privilégiez échantillonnage > 1.5''/px.`;
+          seeingVerdictEn = `Estimated turbulent seeing (${seeingVal}'') : favor pixel scale > 1.5''/px.`;
         }
 
         const dewSpread = first.tempC - first.dewPointC;
@@ -798,6 +798,17 @@ export default function App() {
           : 'Location lookup unavailable. Check GPS coordinates.'
       );
     }
+  };
+
+  const handleJumpToWeatherFromFieldMode = () => {
+    setFieldMode(false);
+    setActiveTab('home');
+    setTimeout(() => {
+      const el = document.getElementById('meteo-astro-gps');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 80);
   };
 
   const handleToggleLang = (nextLang: 'fr' | 'en') => {
@@ -1153,6 +1164,7 @@ export default function App() {
       vipSection: 'Accès Membre / Code',
       glossaryNav: 'Lexique Astro',
       exitFieldMode: '✕ Quitter le Mode Nomade',
+      fieldWeatherBtn: '🛰️ Météo & GPS',
       unlockBtn: 'Activer mon code',
       verifyingBtn: 'Vérification en cours...',
       buyStripe: 'Carte bancaire',
@@ -1196,6 +1208,8 @@ export default function App() {
       payWithPaypal: '🅿️ Payer instantanément avec PayPal',
       vipDesc:
         'Entrez votre code personnel reçu après votre achat pour débloquer instantanément vos formations sur cet appareil :',
+      multiDeviceNote:
+        'Votre code d’accès débloque vos cours sur n’importe quel appareil ; la progression et les notes de quiz sont enregistrées localement dans le navigateur de chaque appareil.',
       vipPlaceholder: 'Entrez votre code d’accès personnel',
       viewUnlocked: 'Voir mes modules déverrouillés ➔',
       taxNotice:
@@ -1210,7 +1224,7 @@ export default function App() {
       nextSlide: 'Chapitre suivant ▶',
       proTipLabel: "💡 L'astuce de notre équipe :",
       quickAccessTitle: '⚡ Accès direct à vos formations déverrouillées :',
-      weatherSectionTitle: '🛰️ Météo Astro, Seeing, Nuit Astronomique & Cibles (GPS)',
+      weatherSectionTitle: '🛰️ Météo Astro, Seeing Estimé, Nuit Astronomique & Cibles (GPS)',
       weatherSectionSub:
         'Entrez un lieu ou utilisez votre position GPS pour consulter la fenêtre de nuit noire (-18°), le seeing estimé, l’ennuagement par couche, le vent, la buée et les astres de saison.',
       weatherUseGpsBtn: '📍 Ma position GPS',
@@ -1223,8 +1237,8 @@ export default function App() {
       weatherAstroDawnLabel: 'Aube astro (-18°)',
       weatherSunriseLabel: 'Lever du Soleil',
       weatherMoonLabel: 'Lune',
-      weatherClarityLabel: 'Clarté & Seeing',
-      weatherHourlyTitle: 'Créneaux nocturnes (Nuages total / bas / hauts, Seeing, T°, buée & vent)',
+      weatherClarityLabel: 'Clarté & Seeing est.',
+      weatherHourlyTitle: 'Créneaux nocturnes (Nuages total / bas / hauts, Seeing est., T°, buée & vent)',
       weatherTargetsTitle: 'Astres du ciel profond conseillés ce mois-ci',
       calcTitle: "🧮 Simulateur Optique : Calculateur d'Échantillonnage & Seeing",
       calcFocalLabel: 'Focale effective du télescope (mm) :',
@@ -1357,6 +1371,7 @@ export default function App() {
       vipSection: 'Member Access / Code',
       glossaryNav: 'Astro Glossary',
       exitFieldMode: '✕ Exit Field Mode',
+      fieldWeatherBtn: '🛰️ Weather & GPS',
       unlockBtn: 'Activate Code',
       verifyingBtn: 'Verifying...',
       buyStripe: 'Credit Card',
@@ -1398,6 +1413,8 @@ export default function App() {
       payWithPaypal: '🅿️ Pay instantly with PayPal',
       vipDesc:
         'Enter your personal access code received after purchase to instantly unlock your courses on this device:',
+      multiDeviceNote:
+        'Your access code unlocks courses across devices; progress and quiz scores are stored locally in each browser.',
       vipPlaceholder: 'Enter your personal access code',
       viewUnlocked: 'View my unlocked modules ➔',
       taxNotice:
@@ -1412,7 +1429,7 @@ export default function App() {
       nextSlide: 'Next Chapter ▶',
       proTipLabel: '💡 Team Pro Tip:',
       quickAccessTitle: '⚡ Direct access to your unlocked courses:',
-      weatherSectionTitle: '🛰️ Astro Weather, Seeing, Astronomical Night & Targets (GPS)',
+      weatherSectionTitle: '🛰️ Astro Weather, Est. Seeing, Astronomical Night & Targets (GPS)',
       weatherSectionSub:
         'Enter a location or use your GPS coordinates to check astronomical night (-18°), estimated seeing, cloud layers, wind, dew risk, and seasonal targets.',
       weatherUseGpsBtn: '📍 My GPS Location',
@@ -1425,8 +1442,8 @@ export default function App() {
       weatherAstroDawnLabel: 'Astro Dawn (-18°)',
       weatherSunriseLabel: 'Sunrise',
       weatherMoonLabel: 'Moon',
-      weatherClarityLabel: 'Clarity & Seeing',
-      weatherHourlyTitle: 'Nighttime slots (Total / low / high clouds, Seeing, Temp, dew & wind)',
+      weatherClarityLabel: 'Clarity & Est. Seeing',
+      weatherHourlyTitle: 'Nighttime slots (Total / low / high clouds, Est. Seeing, Temp, dew & wind)',
       weatherTargetsTitle: 'Recommended deep-sky targets this month',
       calcTitle: '🧮 Optical Simulator: Pixel Scale & Seeing Calculator',
       calcFocalLabel: 'Effective Telescope Focal Length (mm):',
@@ -4183,6 +4200,17 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
+              onClick={handleJumpToWeatherFromFieldMode}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${buttonBoundaryClass} ${
+                nightVision
+                  ? 'bg-rose-950 text-rose-100 hover:bg-rose-900'
+                  : 'bg-slate-900 text-cyan-200 hover:bg-slate-800'
+              }`}
+            >
+              {currentT.fieldWeatherBtn}
+            </button>
+            <button
+              type="button"
               onClick={() => setNightVision(!nightVision)}
               aria-pressed={nightVision}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${buttonBoundaryClass} ${
@@ -4349,7 +4377,6 @@ export default function App() {
                 {currentT.heroDesc}
               </p>
 
-              {/* BLOC PRÉSENTATION DU FONDATEUR & PHOTOS DE TERRAIN */}
               <div
                 className={`max-w-5xl mx-auto p-6 md:p-8 rounded-3xl border-2 text-left space-y-6 shadow-xl ${
                   nightVision
@@ -5000,7 +5027,7 @@ export default function App() {
                             </span>
                           </div>
                           <div className="text-emerald-300 font-semibold">
-                            🔭 Seeing: {hr.seeingArcsec}&quot;
+                            🔭 Seeing est. : {hr.seeingArcsec}&quot;
                           </div>
                           <div className="text-slate-200">
                             🌡️ {hr.tempC}°C • 💧 {hr.humidity}%
@@ -6365,6 +6392,9 @@ export default function App() {
             </h1>
             <p className="text-xs md:text-sm text-slate-200 text-center leading-relaxed">
               {currentT.vipDesc}
+            </p>
+            <p className="text-[11px] text-slate-300 text-center leading-relaxed">
+              {currentT.multiDeviceNote}
             </p>
             <form onSubmit={handleValidateVip} className="space-y-4">
               <label htmlFor="vip-code-input" className="sr-only">
